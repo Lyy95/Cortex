@@ -9,7 +9,9 @@ current_milestone: M0（待 Planner 初始化）
 
 ## Planner 使用说明
 
-Planner 填写本文件时，每个 milestone 必须包含：
+> Planner 角色基于 agency-agents 的 `project-manager-senior`（`~/agency-agents/project-management/project-manager-senior.md`）
+
+填写本文件时，每个 milestone 必须包含：
 
 ```
 ## M{N}：{标题}（{负责 Generator}）
@@ -29,3 +31,4 @@ acceptance_criteria:
 - 后端、前端、MCP milestone 分开
 - 每个 milestone 不超过 4 小时工作量
 - acceptance_criteria 必须具体，禁止写"代码质量好"这种无法验证的描述
+- 直接引用 PRD 原文需求，不自行添加 PRD 之外的功能

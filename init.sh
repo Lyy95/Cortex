@@ -1,44 +1,44 @@
 #!/bin/bash
 set -e
 
-echo "=== Cortex Harness Initialization ==="
+echo "=== Cortex Harness 环境初始化 ==="
 echo ""
 
-# Backend verification
+# 后端验证
 if [ -f backend/pyproject.toml ]; then
-  echo "=== Backend: pytest ==="
+  echo "=== 后端：pytest ==="
   cd backend
-  python -m pytest tests/ -v --tb=short 2>&1 || echo "WARN: pytest failed or no tests found"
+  python -m pytest tests/ -v --tb=short 2>&1 || echo "警告：pytest 失败或未找到测试"
   echo ""
-  echo "=== Backend: mypy ==="
-  python -m mypy src --strict --no-error-summary 2>&1 || echo "WARN: mypy check failed"
+  echo "=== 后端：mypy ==="
+  python -m mypy src --strict --no-error-summary 2>&1 || echo "警告：mypy 检查失败"
   echo ""
-  echo "=== Backend: ruff ==="
-  python -m ruff check src 2>&1 || echo "WARN: ruff check failed"
+  echo "=== 后端：ruff ==="
+  python -m ruff check src 2>&1 || echo "警告：ruff 检查失败"
   cd ..
 fi
 
-# Frontend verification
+# 前端验证
 if [ -f frontend/package.json ]; then
   echo ""
-  echo "=== Frontend: typecheck ==="
+  echo "=== 前端：类型检查 ==="
   cd frontend
-  npm run typecheck 2>&1 || echo "WARN: typecheck failed"
+  npm run typecheck 2>&1 || echo "警告：类型检查失败"
   echo ""
-  echo "=== Frontend: lint ==="
-  npm run lint 2>&1 || echo "WARN: lint failed"
+  echo "=== 前端：lint ==="
+  npm run lint 2>&1 || echo "警告：lint 失败"
   echo ""
-  echo "=== Frontend: test ==="
-  npm run test 2>&1 || echo "WARN: tests failed or no tests found"
+  echo "=== 前端：测试 ==="
+  npm run test 2>&1 || echo "警告：测试失败或未找到测试"
   cd ..
 fi
 
 echo ""
-echo "=== Verification Complete ==="
+echo "=== 验证完成 ==="
 echo ""
-echo "Next steps:"
-echo "1. Read feature_list.json to see current feature state"
-echo "2. Read artifacts/plan.md for current milestone"
-echo "3. Read artifacts/feedback.md if Evaluator left FAIL feedback"
-echo "4. Pick ONE unfinished feature to work on"
-echo "5. Re-run verification before claiming done"
+echo "下一步："
+echo "1. 阅读 feature_list.json 了解当前功能状态"
+echo "2. 阅读 artifacts/plan.md 了解当前 milestone"
+echo "3. 如果 Evaluator 留下了 FAIL 反馈，先看 artifacts/feedback.md"
+echo "4. 选择一个未完成的功能开始工作"
+echo "5. 完成后重新运行验证"

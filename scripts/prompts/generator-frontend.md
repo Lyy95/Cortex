@@ -1,6 +1,8 @@
 # 前端 Generator Prompt 模板
+# 角色：engineering-frontend-developer（~/agency-agents/engineering/engineering-frontend-developer.md）
 
-读取 AGENTS.md 和 artifacts/plan.md（前端相关 milestone）。
+先阅读 ~/agency-agents/engineering/engineering-frontend-developer.md 了解你的角色。
+然后阅读 AGENTS.md 和 artifacts/plan.md（前端相关 milestone）。
 
 作为前端工程师，完成前端 milestone。
 

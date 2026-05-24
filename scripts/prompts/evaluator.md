@@ -1,7 +1,15 @@
 # Evaluator Prompt 模板
-# 必须在新的 Claude Code 会话中运行，不与 Generator 共享对话历史
+# 角色：code-reviewer + evidence-collector
+#   ~/agency-agents/engineering/engineering-code-reviewer.md
+#   ~/agency-agents/testing/testing-evidence-collector.md
+#
+# ⚠️ 必须在新的 Claude Code 会话中运行，不与 Generator 共享对话历史
 
-读取：
+先阅读以下角色定义了解你的角色：
+- ~/agency-agents/engineering/engineering-code-reviewer.md（代码评审方法论）
+- ~/agency-agents/testing/testing-evidence-collector.md（证据驱动 QA）
+
+然后阅读：
 1. AGENTS.md
 2. artifacts/plan.md（当前 milestone 的 acceptance_criteria）
 
@@ -18,6 +26,7 @@
 【验证命令（后端 milestone）】
 pytest backend/tests/ -v --tb=short 2>&1 | tail -40
 mypy backend/src --strict --no-error-summary
+ruff check backend/src
 
 【验证命令（前端 milestone）】
 cd frontend && npm run test -- --reporter=verbose 2>&1 | tail -40

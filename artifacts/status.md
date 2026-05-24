@@ -5,9 +5,10 @@
 
 ## 已完成
 - [x] 项目初始化
-- [x] Harness 搭建（AGENTS.md + artifacts + scripts）
-- [x] 后端项目骨架（pyproject.toml, 目录结构）
-- [x] 前端项目骨架（package.json, Vite, TailwindCSS）
+- [x] Harness 搭建（AGENTS.md + 标准文件 + artifacts + scripts）
+- [x] 后端项目骨架（pyproject.toml、目录结构）
+- [x] 前端项目骨架（package.json、Vite、TailwindCSS）
+- [x] agency-agents 角色映射
 
 ## 进行中
 （待 Planner 启动第一个 Feature）
