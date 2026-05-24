@@ -1,0 +1,48 @@
+from typing import Any
+
+
+class CortexError(Exception):
+    def __init__(self, message: str, code: str, details: dict[str, Any] | None = None) -> None:
+        self.message = message
+        self.code = code
+        self.details = details or {}
+        super().__init__(message)
+
+
+class SpaceNotFoundError(CortexError):
+    def __init__(self, space_id: str) -> None:
+        super().__init__(
+            message=f"Space '{space_id}' not found",
+            code="SPACE_NOT_FOUND",
+            details={"space_id": space_id},
+        )
+
+
+class InvalidSpaceError(CortexError):
+    def __init__(self, space_id: str, reason: str = "") -> None:
+        msg = f"Invalid space identifier: '{space_id}'"
+        if reason:
+            msg += f" — {reason}"
+        super().__init__(
+            message=msg,
+            code="MISSING_OR_INVALID_SPACE",
+            details={"space_id": space_id, "reason": reason},
+        )
+
+
+class MemoryNotFoundError(CortexError):
+    def __init__(self, memory_id: str) -> None:
+        super().__init__(
+            message=f"Memory '{memory_id}' not found",
+            code="MEMORY_NOT_FOUND",
+            details={"memory_id": memory_id},
+        )
+
+
+class EmbeddingError(CortexError):
+    def __init__(self, reason: str) -> None:
+        super().__init__(
+            message=f"Embedding generation failed: {reason}",
+            code="EMBEDDING_FAILED",
+            details={"reason": reason},
+        )
