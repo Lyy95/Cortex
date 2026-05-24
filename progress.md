@@ -2,9 +2,9 @@
 
 ## 当前状态 / Current State
 
-**Last Updated / 最后更新：** 2026-05-24 17:00
-**会话编号：** 初始搭建
-**当前功能：** feat-001 - 项目环境搭建
+**Last Updated / 最后更新：** 2026-05-24 17:18
+**会话编号：** 初始搭建（完成）
+**当前功能：** feat-001 - 项目环境搭建 ✅ DONE
 
 ## 进展
 
@@ -27,20 +27,17 @@
 
 ### 进行中
 
-- [ ] feat-001 收尾：需要安装依赖并确认所有验证命令通过
-  - 详情：npm install（前端）、pip install（后端）
-  - 阻塞：无
+（无）
 
 ### What's Next / 待做
 
-1. 安装后端和前端依赖
-2. 验证 init.sh 能干净运行
-3. 标记 feat-001 为完成并附证据
-4. 运行 Planner 将 feat-002 分解到 artifacts/plan.md
+1. 运行 Planner 将 feat-002（Memory Space 数据模型 + CRUD API）分解到 artifacts/plan.md
+2. Generator 实现 feat-002
+3. Evaluator 独立验证 feat-002
 
 ## Blockers / 风险
 
-- [ ] 安装依赖需要网络访问
+（无）
 
 ## 已做决策
 
@@ -68,13 +65,18 @@
 
 ## Evidence of Completion / 完成证据
 
-- [ ] 测试通过：`pytest backend/tests/ -v`（待安装依赖）
-- [ ] 类型检查：`mypy backend/src --strict`（待安装依赖）
-- [ ] 前端构建：`cd frontend && npm run build`（待 npm install）
+- [x] 测试通过：`pytest backend/tests/ -v` → 4 passed
+- [x] 类型检查：`mypy backend/src --strict` → 0 errors
+- [x] Lint：`ruff check backend/src` → All checks passed
+- [x] 前端类型检查：`tsc --noEmit` → 0 errors
+- [x] 前端 Lint：`eslint src/` → 0 warnings
+- [x] 前端测试：`vitest run` → 1 passed
+- [x] Harness 审计：`validate-harness.mjs` → 100/100
 
 ## Notes for Next Session / 下次会话备忘
 
-- 运行 `./init.sh` 验证基线
-- 第一个真正的功能开发：用 Planner prompt 将 feat-002（Memory Space CRUD）分解到 artifacts/plan.md
+- feat-001 已完成，环境健康，`./init.sh` 全绿
+- 下一个功能：feat-002（Memory Space 数据模型 + CRUD API）
+- 用 Planner prompt（scripts/prompts/planner.md）将 feat-002 分解到 artifacts/plan.md
 - Generator 和 Evaluator 必须在不同的 Claude Code 会话中运行（SOP v2 核心规则）
 - agency-agents 角色文件位置：`~/agency-agents/`

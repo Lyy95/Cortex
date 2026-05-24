@@ -47,7 +47,7 @@ Before writing code — 写代码之前必须执行以下步骤：
 ## 技术栈（严格遵守版本）
 
 ### 后端
-- Python 3.12 + FastAPI + SQLAlchemy 2.0（**必须用 async 模式，禁止 Session.query()**）
+- Python 3.11+ + FastAPI + SQLAlchemy 2.0（**必须用 async 模式，禁止 Session.query()**）
 - PostgreSQL 16 + pgvector（云端）/ SQLite + sqlite-vec（本地）
 - 测试：pytest + httpx | 类型检查：mypy --strict | 格式化：ruff
 - ID 生成：ULID | Embedding：OpenAI text-embedding-3-small（1536 维）

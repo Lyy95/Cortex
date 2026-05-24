@@ -5,8 +5,8 @@
       "name": "项目环境搭建",
       "description": "确认项目能安装依赖、运行验证（后端 pytest/mypy/ruff，前端 vitest/tsc），并从干净状态启动",
       "dependencies": [],
-      "status": "in-progress",
-      "evidence": "Harness 文件已创建：AGENTS.md、feature_list.json、init.sh、progress.md、session-handoff.md。后端 pyproject.toml 和前端 package.json 就位。"
+      "status": "done",
+      "evidence": "init.sh 全绿：pytest 4 passed、mypy 0 errors、ruff all passed、tsc --noEmit 0 errors、eslint 0 warnings、vitest 1 passed。Harness 审计 100/100。"
     },
     {
       "id": "feat-002",

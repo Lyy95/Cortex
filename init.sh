@@ -6,8 +6,11 @@ echo ""
 
 # 后端验证
 if [ -f backend/pyproject.toml ]; then
-  echo "=== 后端：pytest ==="
   cd backend
+  if [ -f .venv/bin/activate ]; then
+    source .venv/bin/activate
+  fi
+  echo "=== 后端：pytest ==="
   python -m pytest tests/ -v --tb=short 2>&1 || echo "警告：pytest 失败或未找到测试"
   echo ""
   echo "=== 后端：mypy ==="
