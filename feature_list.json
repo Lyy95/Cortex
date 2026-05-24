@@ -1,0 +1,68 @@
+{
+  "features": [
+    {
+      "id": "feat-001",
+      "name": "Project Setup",
+      "description": "Confirm the project can install dependencies, run verification (pytest, mypy, ruff for backend; vitest, tsc for frontend), and start from a clean checkout",
+      "dependencies": [],
+      "status": "in-progress",
+      "evidence": "Harness files created: AGENTS.md, feature_list.json, init.sh, progress.md, session-handoff.md. Backend pyproject.toml and frontend package.json in place."
+    },
+    {
+      "id": "feat-002",
+      "name": "Memory Space Data Model + CRUD API",
+      "description": "MemorySpace SQLAlchemy 2.0 async model, CRUD service layer, REST API (POST/GET/PUT/DELETE /api/v1/spaces). personal/project space types. pytest ≥8 cases, mypy --strict clean.",
+      "dependencies": ["feat-001"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-003",
+      "name": "L2 Content Storage + Vectorization",
+      "description": "Memory content write/read with OpenAI text-embedding-3-small vectorization. SQLite + sqlite-vec for local, pgvector for cloud. Cosine similarity search. Embed failure → full rollback.",
+      "dependencies": ["feat-002"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-004",
+      "name": "MCP Server + 4 Tools",
+      "description": "MCP Server via stdio transport with 4 tools: cortex.list_spaces, cortex.search, cortex.add_memory, cortex.get_recent. All tools require explicit space param. Structured error + hint on missing/invalid space.",
+      "dependencies": ["feat-003"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-005",
+      "name": "Frontend Space Management",
+      "description": "React 18 + TypeScript space management page: list spaces, create project space, view memory count. TailwindCSS + shadcn/ui. vitest ≥5 cases. All API calls via frontend/src/api/.",
+      "dependencies": ["feat-002"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-006",
+      "name": "Frontend Memory Browser",
+      "description": "Memory content viewing and semantic search UI. Connected to backend search API. Search results display with score and metadata.",
+      "dependencies": ["feat-003", "feat-005"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-007",
+      "name": "Local SQLite Mode",
+      "description": "Full local-only mode using SQLite + sqlite-vec. Same API interface as cloud mode. Config toggle between local/cloud. Data stored at ~/.cortex/cortex.db.",
+      "dependencies": ["feat-003"],
+      "status": "not-started",
+      "evidence": ""
+    },
+    {
+      "id": "feat-008",
+      "name": "End-to-End Integration",
+      "description": "QA Agent e2e tests: complete lifecycle, MCP tool connectivity, space isolation (personal content NOT visible in project search), error handling (missing space → structured error).",
+      "dependencies": ["feat-004", "feat-006", "feat-007"],
+      "status": "not-started",
+      "evidence": ""
+    }
+  ]
+}
