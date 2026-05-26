@@ -10,7 +10,6 @@
 
 【参考产品文档】
 - PRD/Cortex-产品定位文档-v2.md（产品定位和架构）
-- PRD/Cortex-MVP-PRD-5天版.md（MVP 范围）
 
 【plan.md 格式要求】
 每个 milestone 包含：
@@ -26,3 +25,4 @@
 - 每个 milestone 不超过 4 小时工作量
 - acceptance_criteria 必须具体，禁止写"代码质量好"这种无法验证的描述
 - 直接引用 PRD 原文需求，不自行添加 PRD 之外的功能
+å

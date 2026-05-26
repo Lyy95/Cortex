@@ -11,7 +11,7 @@ Before writing code — 写代码之前必须执行以下步骤：
 
 1. **确认工作目录** `pwd`
 2. **完整阅读本文件**
-3. **阅读项目文档** `PRD/Cortex-产品定位文档-v2.md`、`PRD/Cortex-MVP-PRD-5天版.md`
+3. **阅读项目文档** `PRD/Cortex-产品定位文档-v2.md`
 4. **运行 `./init.sh`** 验证环境健康
 5. **阅读 `feature_list.json`** 了解当前功能状态
 6. **阅读 `artifacts/plan.md`** 了解当前 milestone 和验收标准
@@ -47,7 +47,7 @@ Before writing code — 写代码之前必须执行以下步骤：
 ## 技术栈（严格遵守版本）
 
 ### 后端
-- Python 3.11+ + FastAPI + SQLAlchemy 2.0（**必须用 async 模式，禁止 Session.query()**）
+- Python 3.12 + FastAPI + SQLAlchemy 2.0（**必须用 async 模式，禁止 Session.query()**）
 - PostgreSQL 16 + pgvector（云端）/ SQLite + sqlite-vec（本地）
 - 测试：pytest + httpx | 类型检查：mypy --strict | 格式化：ruff
 - ID 生成：ULID | Embedding：OpenAI text-embedding-3-small（1536 维）
@@ -218,48 +218,3 @@ Before ending a session — 结束会话前必须做：
 - **测试反复失败（≥3 次）**：更新 progress，标记 HUMAN_NEEDED
 - **范围不清**：重新阅读 `feature_list.json` 的完成定义
 - **安全/隔离问题**：升级为 AGENTS.md 永久约束
-
----
-
-## Agent 编排系统
-
-基于 Claude Agent SDK 的自动化开发流水线，代码在 `agents/` 目录。
-
-### 运行命令
-
-```bash
-# 激活 venv
-source backend/.venv/bin/activate
-
-# 完整流水线（Planner→Generator→Evaluator→QA）
-python -m agents feat-002
-
-# 单独运行某个 Agent
-python -m agents --agent planner feat-002
-python -m agents --agent backend-generator feat-002
-python -m agents --agent evaluator feat-002
-python -m agents --agent qa feat-002
-
-# 只打印 prompt 不执行
-python -m agents --dry-run feat-002
-
-# 列出所有 Agent 和当前模型配置
-python -m agents --list
-```
-
-### 模型配置
-
-在 `agents/config.py` 的 `MODEL_MAP` 中修改每个 Agent 使用的模型：
-
-```python
-MODEL_MAP = {
-    "planner": "claude-sonnet-4-20250514",
-    "backend-generator": "claude-sonnet-4-20250514",  # 可换 DeepSeek 等
-    "evaluator": "claude-sonnet-4-20250514",
-    ...
-}
-```
-
-### 环境变量
-
-- `ANTHROPIC_API_KEY` — Claude API 密钥（必需）
