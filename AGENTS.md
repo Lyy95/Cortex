@@ -218,3 +218,48 @@ Before ending a session — 结束会话前必须做：
 - **测试反复失败（≥3 次）**：更新 progress，标记 HUMAN_NEEDED
 - **范围不清**：重新阅读 `feature_list.json` 的完成定义
 - **安全/隔离问题**：升级为 AGENTS.md 永久约束
+
+---
+
+## Agent 编排系统
+
+基于 Claude Agent SDK 的自动化开发流水线，代码在 `agents/` 目录。
+
+### 运行命令
+
+```bash
+# 激活 venv
+source backend/.venv/bin/activate
+
+# 完整流水线（Planner→Generator→Evaluator→QA）
+python -m agents feat-002
+
+# 单独运行某个 Agent
+python -m agents --agent planner feat-002
+python -m agents --agent backend-generator feat-002
+python -m agents --agent evaluator feat-002
+python -m agents --agent qa feat-002
+
+# 只打印 prompt 不执行
+python -m agents --dry-run feat-002
+
+# 列出所有 Agent 和当前模型配置
+python -m agents --list
+```
+
+### 模型配置
+
+在 `agents/config.py` 的 `MODEL_MAP` 中修改每个 Agent 使用的模型：
+
+```python
+MODEL_MAP = {
+    "planner": "claude-sonnet-4-20250514",
+    "backend-generator": "claude-sonnet-4-20250514",  # 可换 DeepSeek 等
+    "evaluator": "claude-sonnet-4-20250514",
+    ...
+}
+```
+
+### 环境变量
+
+- `ANTHROPIC_API_KEY` — Claude API 密钥（必需）
