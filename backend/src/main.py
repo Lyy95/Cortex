@@ -1,0 +1,61 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from api.v1 import v1_router
+from core.config import settings
+from core.exceptions import CortexError, InvalidSpaceError, SpaceNotFoundError
+from storage.database import create_tables
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    await create_tables()
+    yield
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(v1_router)
+
+
+@app.exception_handler(SpaceNotFoundError)
+async def space_not_found_handler(request: Request, exc: SpaceNotFoundError) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(InvalidSpaceError)
+async def invalid_space_handler(request: Request, exc: InvalidSpaceError) -> JSONResponse:
+    status_code = 409 if "already exists" in exc.message else 422
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(CortexError)
+async def cortex_error_handler(request: Request, exc: CortexError) -> JSONResponse:
+    return JSONResponse(
+        status_code=500,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.get("/health")
+async def health() -> dict[str, Any]:
+    return {"status": "ok"}

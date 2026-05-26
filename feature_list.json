@@ -13,8 +13,8 @@
       "name": "Memory Space 数据模型 + CRUD API",
       "description": "MemorySpace SQLAlchemy 2.0 async 模型、CRUD service 层、REST API（POST/GET/PUT/DELETE /api/v1/spaces）。支持 personal/project 两种空间类型。pytest ≥8 条用例，mypy --strict 无报错。",
       "dependencies": ["feat-001"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "pytest 22 passed (4 model + 7 service + 7 integration + 4 existing), mypy --strict 0 errors, ruff 0 errors. POST/GET/PUT/DELETE /api/v1/spaces 全部通过集成测试。personal 空间唯一性约束、404/409 错误处理已验证。"
     },
     {
       "id": "feat-003",
