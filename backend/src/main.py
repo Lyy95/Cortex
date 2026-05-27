@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from api.v1 import v1_router
 from core.config import settings
-from core.exceptions import CortexError, InvalidSpaceError, SpaceNotFoundError
+from core.exceptions import CortexError, DuplicateSpaceError, InvalidSpaceError, SpaceNotFoundError
 from storage.database import create_tables
 
 
@@ -39,11 +39,18 @@ async def space_not_found_handler(request: Request, exc: SpaceNotFoundError) -> 
     )
 
 
+@app.exception_handler(DuplicateSpaceError)
+async def duplicate_space_handler(request: Request, exc: DuplicateSpaceError) -> JSONResponse:
+    return JSONResponse(
+        status_code=409,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
 @app.exception_handler(InvalidSpaceError)
 async def invalid_space_handler(request: Request, exc: InvalidSpaceError) -> JSONResponse:
-    status_code = 409 if "already exists" in exc.message else 422
     return JSONResponse(
-        status_code=status_code,
+        status_code=422,
         content={"error": exc.code, "message": exc.message, "details": exc.details},
     )
 

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.v1.schemas import SpaceCreate, SpaceUpdate
-from core.exceptions import InvalidSpaceError, SpaceNotFoundError
+from core.exceptions import DuplicateSpaceError, SpaceNotFoundError
 from models.space import MemorySpace
 
 
@@ -13,7 +13,7 @@ async def create_space(session: AsyncSession, data: SpaceCreate) -> MemorySpace:
         stmt = select(MemorySpace).where(MemorySpace.space_type == "personal")
         result = await session.execute(stmt)
         if result.scalar_one_or_none() is not None:
-            raise InvalidSpaceError("personal", reason="A personal space already exists")
+            raise DuplicateSpaceError("personal")
 
     space = MemorySpace(
         name=data.name,
@@ -47,7 +47,7 @@ async def update_space(
     space = await get_space(session, space_id)
     if data.name is not None:
         space.name = data.name
-    if data.description is not None:
+    if "description" in data.model_fields_set:
         space.description = data.description
     space.updated_at = datetime.now(UTC)
     await session.commit()

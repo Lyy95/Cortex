@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from api.v1.schemas import SpaceCreate, SpaceUpdate
-from core.exceptions import InvalidSpaceError, SpaceNotFoundError
+from core.exceptions import DuplicateSpaceError, InvalidSpaceError, SpaceNotFoundError
 from models.base import Base
 from services.space_service import (
     create_space,
@@ -62,7 +62,7 @@ async def test_delete_space(session: AsyncSession) -> None:
 
 async def test_personal_space_uniqueness(session: AsyncSession) -> None:
     await create_space(session, SpaceCreate(name="Personal 1", space_type="personal"))
-    with pytest.raises(InvalidSpaceError):
+    with pytest.raises(DuplicateSpaceError):
         await create_space(session, SpaceCreate(name="Personal 2", space_type="personal"))
 
 
@@ -71,3 +71,13 @@ async def test_list_spaces(session: AsyncSession) -> None:
     await create_space(session, SpaceCreate(name="Space B", space_type="project"))
     spaces = await list_spaces(session)
     assert len(spaces) == 2
+
+
+async def test_update_space_clear_description(session: AsyncSession) -> None:
+    space = await create_space(
+        session,
+        SpaceCreate(name="With Desc", space_type="project", description="will be cleared"),
+    )
+    assert space.description == "will be cleared"
+    updated = await update_space(session, space.id, SpaceUpdate(name="X", description=None))
+    assert updated.description is None

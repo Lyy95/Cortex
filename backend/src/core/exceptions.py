@@ -30,6 +30,15 @@ class InvalidSpaceError(CortexError):
         )
 
 
+class DuplicateSpaceError(CortexError):
+    def __init__(self, space_type: str) -> None:
+        super().__init__(
+            message=f"A {space_type} space already exists",
+            code="DUPLICATE_SPACE",
+            details={"space_type": space_type},
+        )
+
+
 class MemoryNotFoundError(CortexError):
     def __init__(self, memory_id: str) -> None:
         super().__init__(

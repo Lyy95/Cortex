@@ -98,3 +98,36 @@ async def test_get_nonexistent_404(client: AsyncClient) -> None:
     resp = await client.get("/api/v1/spaces/nonexistent_id_00000000000")
     assert resp.status_code == 404
     assert resp.json()["error"] == "SPACE_NOT_FOUND"
+
+
+async def test_create_space_empty_name_422(client: AsyncClient) -> None:
+    resp = await client.post(
+        "/api/v1/spaces", json={"name": "", "space_type": "project"}
+    )
+    assert resp.status_code == 422
+
+
+async def test_update_space_clear_description(client: AsyncClient) -> None:
+    create_resp = await client.post(
+        "/api/v1/spaces",
+        json={"name": "Desc Space", "space_type": "project", "description": "initial"},
+    )
+    space_id = create_resp.json()["id"]
+    assert create_resp.json()["description"] == "initial"
+
+    resp = await client.put(
+        f"/api/v1/spaces/{space_id}",
+        json={"name": "Desc Space", "description": None},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["description"] is None
+
+
+async def test_duplicate_personal_409_error_code(client: AsyncClient) -> None:
+    await client.post(
+        "/api/v1/spaces", json={"name": "Personal 1", "space_type": "personal"}
+    )
+    resp = await client.post(
+        "/api/v1/spaces", json={"name": "Personal 2", "space_type": "personal"}
+    )
+    assert resp.json()["error"] == "DUPLICATE_SPACE"
