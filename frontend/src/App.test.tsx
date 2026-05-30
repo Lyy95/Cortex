@@ -117,24 +117,38 @@ describe("App", () => {
     vi.unstubAllGlobals();
   });
 
-  test("渲染 Cortex 工作台首屏", async () => {
+  test("渲染 Cortex 个人数据资产控制台首屏", async () => {
     render(<App />);
 
-    expect(await screen.findByText("AI 记忆工作台")).toBeDefined();
-    expect(screen.getAllByText("MCP 接入").length).toBeGreaterThan(0);
-    expect(screen.getByText("写入记忆")).toBeDefined();
-    expect(screen.getAllByText("语义搜索").length).toBeGreaterThan(0);
+    // TopBar shows "Cortex" product name
+    expect(await screen.findByText("Cortex")).toBeDefined();
+
+    // Left sidebar shows asset navigation labels
+    expect(screen.getByText("Memory")).toBeDefined();
+    expect(screen.getByText("MCP")).toBeDefined();
+    expect(screen.getByText("Agents")).toBeDefined();
+    expect(screen.getByText("Skills")).toBeDefined();
+    expect(screen.getByText("Harness")).toBeDefined();
+
+    // Left sidebar shows space section headings
+    expect(screen.getByText("Spaces")).toBeDefined();
+
+    // Memory workspace is the default active panel
+    expect(screen.getByText("沉淀记忆")).toBeDefined();
+    expect(screen.getByText("最近沉淀")).toBeDefined();
+    expect(screen.getByText("语义搜索")).toBeDefined();
   });
 
   test("展示个人空间、项目空间和记忆汇总", async () => {
     render(<App />);
 
+    // Space names appear in left sidebar
     expect((await screen.findAllByText("Personal")).length).toBeGreaterThan(0);
     expect(screen.getByText("Project Atlas")).toBeDefined();
-    expect(screen.getAllByText("个人空间").length).toBeGreaterThan(0);
     expect(screen.getAllByText("项目空间").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("记忆").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("7").length).toBeGreaterThan(0);
+
+    // Total memory count (2 + 5 = 7) appears in space overview
+    expect(await screen.findByText("7")).toBeDefined();
   });
 
   test("创建项目空间走统一 API", async () => {
@@ -187,7 +201,7 @@ describe("App", () => {
     fireEvent.change(screen.getByLabelText("元数据"), {
       target: { value: '{"source":"manual"}' },
     });
-    fireEvent.click(screen.getByRole("button", { name: "写入当前空间" }));
+    fireEvent.click(screen.getByRole("button", { name: /写入 personal/ }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -213,7 +227,7 @@ describe("App", () => {
   test("展示 MCP 工具和配置片段", async () => {
     render(<App />);
 
-    await screen.findByText("AI 记忆工作台");
+    await screen.findByText("Cortex");
     expect(screen.getByText("cortex.list_spaces")).toBeDefined();
     expect(screen.getByText("cortex.add_memory")).toBeDefined();
     expect(screen.getByText(/cortex_mcp\.server/)).toBeDefined();
@@ -232,5 +246,46 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText("backend unavailable")).toBeDefined();
+  });
+
+  test("资产导航面板切换", async () => {
+    render(<App />);
+
+    // Default is Memory workspace
+    expect(await screen.findByText("沉淀记忆")).toBeDefined();
+
+    // Click MCP in assets nav
+    fireEvent.click(screen.getByText("MCP"));
+    expect(screen.getByText("MCP 接入状态")).toBeDefined();
+    expect(screen.getByText("工具列表")).toBeDefined();
+
+    // Click Agents
+    fireEvent.click(screen.getByText("Agents"));
+    expect(screen.getByText("Agent 资产")).toBeDefined();
+
+    // Click Skills
+    fireEvent.click(screen.getByText("Skills"));
+    expect(screen.getByText("Skill 资产")).toBeDefined();
+
+    // Click Harness
+    fireEvent.click(screen.getByText("Harness"));
+    expect(screen.getByText("当前 Feature")).toBeDefined();
+
+    // Click back to Memory
+    fireEvent.click(screen.getByText("Memory"));
+    expect(screen.getByText("沉淀记忆")).toBeDefined();
+  });
+
+  test("右侧边界面板展示当前 space 和边界信息", async () => {
+    render(<App />);
+
+    await screen.findByText("Cortex");
+
+    // Right inspector shows boundary labels
+    expect(screen.getByText("个人数据边界")).toBeDefined();
+    expect(screen.getByText("当前空间")).toBeDefined();
+    expect(screen.getByText("边界策略")).toBeDefined();
+    expect(screen.getByText("MCP 工具")).toBeDefined();
+    expect(screen.getByText("MCP 配置")).toBeDefined();
   });
 });

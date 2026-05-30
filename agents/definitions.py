@@ -30,6 +30,10 @@ def create_planner(feature_id: str) -> AgentDefinition:
     return _make_definition(AGENTS["planner"], feature_id)
 
 
+def create_ui_designer(feature_id: str) -> AgentDefinition:
+    return _make_definition(AGENTS["ui-designer"], feature_id)
+
+
 def create_backend_generator(
     feature_id: str, milestone: dict[str, Any] | None = None
 ) -> AgentDefinition:
@@ -60,6 +64,7 @@ def create_qa_agent(feature_id: str) -> AgentDefinition:
 
 DEFINITION_FACTORIES: dict[str, Any] = {
     "planner": create_planner,
+    "ui-designer": create_ui_designer,
     "backend-generator": create_backend_generator,
     "frontend-generator": create_frontend_generator,
     "mcp-generator": create_mcp_generator,

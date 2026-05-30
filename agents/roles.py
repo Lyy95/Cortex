@@ -148,6 +148,21 @@ def _build_generator_instructions(cfg: AgentConfig, feature_id: str, milestone: 
     writable = ", ".join(cfg.writable_paths) or "无限制"
     forbidden = ", ".join(cfg.forbidden_paths) or "无"
     verify = "\n".join(f"  {cmd}" for cmd in cfg.verify_commands) or "  （无验证命令）"
+    frontend_context = ""
+    if cfg.name == "frontend-generator":
+        frontend_context = """
+【前端设计上下文，必须阅读】
+- docs/specs/Cortex-个人AI数据资产控制台设计规范.md
+- artifacts/ui-design-brief.md
+- feature_list.json 中 product_focus.design_spec 与当前 feature 的 acceptance_criteria
+
+【前端实现约束】
+- 严格按设计规范实现：Top Bar + Left Nav + Main Workspace + Right Boundary Panel
+- 不要实现聊天客户端语义：禁止新对话、发送消息、聊天历史、聊天气泡、底部 chat composer
+- Agents / Skills / Harness 只做轻量资产面板，不做 runtime、编排、市场或通用 DevOps
+- MCP 配置和工具列表必须可见，不能藏到深层设置页
+- 所有写入、搜索、调用文案必须显示当前 space 边界
+"""
 
     return f"""你是 {cfg.description}。完成当前 milestone 的所有任务。
 
@@ -155,6 +170,7 @@ def _build_generator_instructions(cfg: AgentConfig, feature_id: str, milestone: 
 如果 artifacts/feedback.md 有 FAIL 反馈，先读清楚再动手。
 
 {ms_info}
+{frontend_context}
 【文件权限边界】
 - 可写: {writable}
 - 禁止写: {forbidden}

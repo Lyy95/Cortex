@@ -28,6 +28,7 @@
 - 已完成的 feat-001 至 feat-008 无 blocking 风险。所有既有验收标准全部满足。
 - 新增个人优先 roadmap：feat-009 至 feat-022，其中 P0_core 分为“必须可用”和“轻量可见”。
 - 当前最高优先级：feat-009 个人数据资产工作台信息架构，需要独立 Evaluator 按新验收标准确认。
+- feat-009 前端 Generator 实现已完成并通过 `./init.sh`，但尚未由独立 Evaluator 判定 PASS。
 - feat-010 至 feat-014 是必须可用的 P0：Memory 工作台、MCP 接入、个人数据边界提示、导出/销毁基础版、本地状态页。
 - feat-015 至 feat-017 是轻量可见的 P0：Agent 面板、Skill 面板、Harness 证据面板，不做完整平台。
 - 前端设计规范已沉淀到 `docs/specs/Cortex-个人AI数据资产控制台设计规范.md`，后续 UI 实现应按该规范执行。

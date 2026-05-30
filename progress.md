@@ -382,3 +382,37 @@
 **说明**:
 - 本次只新增设计规范并更新 roadmap 引用，不修改前端代码。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
+
+## 2026-05-31: feat-009 个人数据资产工作台信息架构实现
+
+**操作**: 调用 `ui-designer` 生成 `artifacts/ui-design-brief.md`，再调用 `frontend-generator` 基于设计规范和功能清单实现 feat-009 前端界面。
+
+**完成范围**:
+- 修复 agents 编排缺口：`ui-designer` 已加入 `DEFINITION_FACTORIES`，可通过 `backend/.venv/bin/python -m agents --agent ui-designer feat-009` 调用。
+- 为 `frontend-generator` prompt 增加强制设计上下文：`docs/specs/Cortex-个人AI数据资产控制台设计规范.md`、`artifacts/ui-design-brief.md`、`feature_list.json`。
+- 新增 `artifacts/ui-design-brief.md`，作为 feat-009 的 UI 实现 brief。
+- 将 App.tsx 从单体文件拆分为 20 个组件文件
+- 新建共享组件：`Badge`、`EmptyState`、`ErrorAlert`、`CodeBlock`
+- 新建布局组件：`TopBar`（Cortex / space badge / 存储 / MCP 状态）、`LeftSidebar`（Spaces + Assets 双层导航）、`RightInspector`（边界提示面板）
+- 新建 Memory 工作台组件：`MemoryWorkspace`、`SpaceOverview`、`MemoryComposer`、`MemoryList`、`SemanticSearch`
+- 新建资产面板组件：`McpPanel`（工具列表 + 配置）、`AgentsPanel`（v1 占位 + 权限说明）、`SkillsPanel`（v1 占位 + 输出策略）、`HarnessPanel`（feature 状态 + 验证命令 + 集成状态）
+- 删除左侧 traffic light 装饰点、4 个功能 nav 按钮（写入/搜索/MCP/边界）
+- 页面标题从 "Cortex Memory Center" 统一为 Top Bar 的 "Cortex"
+- 左侧导航改为 Spaces（个人/项目）+ Assets（Memory/MCP/Agents/Skills/Harness）
+- 中间主区根据 activeAsset 状态切换面板，默认 Memory 工作台
+- 右侧边界提示面板增强为当前 space、边界策略、Agent/Skill 权限、MCP 工具和配置
+- 写入按钮文案动态显示 `写入 personal` / `写入 project:{name}`
+- 所有文案符合设计规范：无聊天语义，显式边界提示
+- 扩展 vitest 覆盖到 11 条（新增资产导航切换和右侧边界面板测试）
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅（0 errors）
+- `cd frontend && npm run lint` ✅（0 errors）
+- `cd frontend && npm run test` ✅（11 passed）
+- `./init.sh` ✅：backend 54 passed, mypy 0 errors, ruff all passed, frontend typecheck/lint/test 全部通过
+
+**说明**:
+- 本次修改 `frontend/src/`、`agents/definitions.py`、`agents/roles.py`、`feature_list.json`、`progress.md`，并新增 `artifacts/ui-design-brief.md`。
+- 不涉及后端业务代码。
+- 浏览器自动化视觉检查尝试因本机 Chrome 状态读取超时未完成；已通过前端测试和 `./init.sh` 验证。
+- 等待独立 Evaluator 按 feat-009 的 6 条验收标准判定。当前 Generator 不自宣 PASS。

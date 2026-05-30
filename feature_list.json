@@ -126,7 +126,7 @@
         "右侧提示面板展示本地优先、当前 space、MCP 调用约束、Harness 验证/交接状态",
         "所有写入、搜索、调用文案必须显式表达当前 personal 或 project 空间边界"
       ],
-      "evidence": "上一版已初步重构为 Memory Center，但用户反馈需要进一步收敛为个人资产控制台；下一步只做前端信息架构，不做团队协作。"
+      "evidence": "Frontend Generator 已基于 docs/specs/Cortex-个人AI数据资产控制台设计规范.md 与 artifacts/ui-design-brief.md 实现三栏个人数据资产控制台：TopBar、Spaces + Assets 左侧导航、Memory/MCP/Agents/Skills/Harness 主工作区、个人数据边界提示面板。验证：cd frontend && npm run typecheck ✅；npm run lint ✅；npm run test ✅ 11 passed；./init.sh ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend checks passed。仍需独立 Evaluator 按验收标准确认后才能标 done。"
     },
     {
       "id": "feat-010",
