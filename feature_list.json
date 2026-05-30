@@ -2,6 +2,7 @@
   "product_focus": {
     "positioning": "Cortex 是个人 AI 数据资产底座，通过 Memory Space、MCP 和本地优先存储，让记忆、Agent 轨迹、Skill 配置和工作流证据跨模型、跨工具流动，但始终有边界、归用户所有。",
     "current_stage": "个人优先：先把个人数据资产沉底，避免记忆被模型、工具或单一客户端绑架；团队协作延后。",
+    "design_spec": "docs/specs/Cortex-个人AI数据资产控制台设计规范.md",
     "core_value": [
       "个人数据主权：记忆、Agent 轨迹、Skill 配置、MCP 调用证据和 Harness 交接记录都归用户所有",
       "本地优先：个人空间默认沉淀在本地，可导出、可迁移、可销毁",

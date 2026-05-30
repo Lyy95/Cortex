@@ -362,3 +362,23 @@
 **说明**:
 - 本次只修改 `feature_list.json`、`progress.md` 和 `artifacts/status.md`。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
+
+## 2026-05-31: 生成前端设计规范
+
+**操作**: 根据 Avicenna 的专业设计建议，生成 Cortex 个人 AI 数据资产控制台设计规范。
+
+**完成范围**:
+- 新增 `docs/specs/Cortex-个人AI数据资产控制台设计规范.md`。
+- 规范明确 Cortex UI 不是聊天客户端、不是普通笔记、不是企业权限后台。
+- 固化颜色体系：slate/zinc 中性色为底，blue/cyan/emerald/amber/rose 表达功能和状态。
+- 固化布局结构：Top Bar + Left Nav + Main Workspace + Right Boundary Panel。
+- 固化组件规则：Space Switcher、Memory Composer、Memory Record、Semantic Search、MCP Tool Row、Agent Row、Skill Card、Harness Status。
+- 固化禁止项：聊天气泡、底部 composer、营销 hero、大面积渐变、复杂权限后台、Agent/Skill runtime。
+- 在 `feature_list.json` 的 `product_focus.design_spec` 中引用该规范。
+
+**验证结果**:
+- `node -e "JSON.parse(...)"` ✅：`feature_list.json OK`
+
+**说明**:
+- 本次只新增设计规范并更新 roadmap 引用，不修改前端代码。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
