@@ -1,17 +1,33 @@
 {
   "product_focus": {
     "positioning": "Cortex 是有边界感的 AI 记忆中枢，不是聊天客户端，也不是普通笔记应用。",
+    "current_stage": "个人优先：先把个人数据资产沉底，避免记忆被模型、工具或单一客户端绑架；团队协作延后。",
     "core_value": [
-      "身份级 Memory Space 隔离：个人、项目、团队三层边界",
-      "用户数据主权：本地优先、开放格式、可导出、可销毁",
-      "模型中立：通过 MCP/REST 给任意 AI 工具调用",
-      "长期记忆召回：L2 原始内容与向量化搜索是 MVP 核心"
+      "个人数据主权：记忆、Agent 轨迹、Skill 配置、MCP 调用证据和 Harness 交接记录都归用户所有",
+      "本地优先：个人空间默认沉淀在本地，可导出、可迁移、可销毁",
+      "模型与工具中立：通过 MCP/REST 服务任意 AI 工具，不把数据锁在某个模型或客户端里",
+      "资产化管理：把 Memory、Agent、Skill、MCP、Harness 作为个人 AI 工作资产统一管理",
+      "边界感召回：所有写入、搜索、Agent/Skill/MCP 调用都必须明确空间和权限边界"
     ],
     "priority_definition": {
-      "P0_core": "没有这些就不是 Cortex，只是普通记忆 demo",
-      "P1_differentiator": "强化差异化和可用性，让 Cortex 从可运行变成可依赖",
-      "P2_growth": "商业化、团队协作、生态和长期护城河"
-    }
+      "P0_core": "个人用户必须先感受到：我的 AI 数据资产沉到底座里，不依附模型或工具",
+      "P1_differentiator": "强化个人 AI 工作流：Agent 轨迹、Skill 资产、MCP 调用、Harness 证据能互相关联",
+      "P2_growth": "项目/团队/市场化能力，等个人资产底座稳定后再做"
+    },
+    "near_term_scope": [
+      "个人 Memory 工作台",
+      "Agent 资产与权限面板",
+      "Skill 资产库",
+      "MCP 接入和调用边界",
+      "Harness 运行证据与交接面板",
+      "个人数据导入、导出、销毁"
+    ],
+    "deferred_scope": [
+      "团队协作",
+      "团队权限审计",
+      "团队空间共享知识库",
+      "模板市场"
+    ]
   },
   "features": [
     {
@@ -80,51 +96,52 @@
     },
     {
       "id": "feat-009",
-      "name": "产品级 Memory Center 信息架构",
+      "name": "个人数据资产工作台信息架构",
       "priority": "P0_core",
-      "pillar": "终端用户产品形态",
-      "description": "把前端从 demo/聊天壳改为 Cortex Memory Center：左侧 Memory Spaces，中间 Memory Workspace，右侧 Space Inspector。核心任务是管理记忆、边界、召回和 MCP 接入。",
+      "pillar": "个人资产底座",
+      "description": "把前端从 demo/聊天壳改为个人 AI 数据资产控制台：左侧是 Memory、Agents、Skills、MCP、Harness 资产入口；中间是当前资产工作区；右侧是边界、存储、调用证据和交接状态 Inspector。",
       "dependencies": ["feat-005", "feat-006"],
       "status": "in-progress",
       "acceptance_criteria": [
         "首屏不出现聊天客户端语义，如新对话、发送消息、聊天记录",
-        "左侧清晰展示 personal/project/team 占位及记忆数量",
-        "中间包含当前空间概览、沉淀记忆、最近沉淀、语义搜索",
-        "右侧包含边界策略、MCP 工具、存储策略和配置入口",
-        "所有写入/搜索文案必须显式表达当前空间边界"
+        "首屏明确表达 Cortex 是个人数据资产底座，不是模型附属功能",
+        "左侧导航包含 Memory、Agents、Skills、MCP、Harness，不把团队协作作为近期主入口",
+        "中间主区默认展示个人 Memory 工作台：资产概览、沉淀入口、最近记忆、语义搜索",
+        "右侧 Inspector 展示本地优先、空间边界、MCP 调用约束、Harness 验证/交接状态",
+        "所有写入、搜索、调用文案必须显式表达当前 personal 或 project 空间边界"
       ],
-      "evidence": "已按 UI Designer agent brief 初步重构为 Memory Center，并通过 frontend typecheck/lint/test 与 ./init.sh；仍需独立 Evaluator 对产品信息架构验收。"
+      "evidence": "上一版已初步重构为 Memory Center，但用户反馈需要进一步收敛为个人资产控制台；下一步只做前端信息架构，不做团队协作。"
     },
     {
       "id": "feat-010",
-      "name": "Space 边界策略与 Inspector",
+      "name": "个人资产边界与 Inspector",
       "priority": "P0_core",
-      "pillar": "身份级记忆隔离",
-      "description": "为空间增加可见的边界策略：默认隔离、MCP 必须携带 space、跨空间访问默认禁止。前端 Inspector 展示规则，后端/MCP 返回结构化边界错误。",
+      "pillar": "个人数据主权",
+      "description": "为个人数据资产增加可见的边界策略：当前空间、可读/可写范围、本地/云端存储、MCP 调用权限、Agent/Skill 是否允许写入长期记忆。",
       "dependencies": ["feat-002", "feat-004", "feat-009"],
       "status": "planned",
       "acceptance_criteria": [
-        "每个空间显示类型、边界说明、存储策略和 MCP space 标识",
+        "Inspector 显示当前资产属于 personal 或 project 空间",
+        "Inspector 显示当前资产的可读、可写、可导出和可销毁状态",
         "所有 memory/search API 不允许跨 space 查询",
-        "MCP 缺失/非法/不存在 space 返回结构化错误和 hint",
-        "前端错误提示说明当前操作被哪个空间边界拦截",
-        "E2E 覆盖 personal 与 project 互不可见"
+        "MCP/Agent/Skill 调用缺失或非法 space 时展示结构化错误和 hint",
+        "前端错误提示说明当前操作被哪个边界规则拦截"
       ]
     },
     {
       "id": "feat-011",
-      "name": "沉淀记忆工作流完善",
+      "name": "个人记忆沉淀队列",
       "priority": "P0_core",
       "pillar": "长期记忆写入",
-      "description": "把写入记忆从单个 textarea 升级为可靠工作流：内容、source、tags、confidence、metadata、写入目标空间、成功反馈、失败回滚提示。",
+      "description": "把写入记忆从单个 textarea 升级为个人资产沉淀队列：手动输入、Agent 候选记忆、Skill 输出、MCP 写入请求都先进入待确认区，由用户决定保存、合并、忽略或标记过期。",
       "dependencies": ["feat-003", "feat-009"],
       "status": "planned",
       "acceptance_criteria": [
-        "写入表单明确显示目标 space",
-        "支持 tags/source/confidence 基础元数据",
-        "写入成功后显示已写入哪个 space，不进入其他空间",
-        "写入失败时保留用户输入并展示可操作错误",
-        "测试覆盖空内容、非法 metadata、成功写入、embedding 失败回滚"
+        "沉淀入口明确显示目标 personal 或 project space",
+        "支持 source、tags、confidence、linked_agent、linked_skill、linked_mcp 基础元数据",
+        "Agent/Skill/MCP 产生的候选记忆默认需要用户确认后才写入长期记忆",
+        "写入成功后显示已写入哪个空间，并保留来源证据",
+        "写入失败时保留用户输入并展示可操作错误"
       ]
     },
     {
@@ -132,7 +149,7 @@
       "name": "MCP 接入引导与健康检查",
       "priority": "P0_core",
       "pillar": "模型中立接入",
-      "description": "让终端用户能把 Cortex 接入 Codex/Claude/Claude Code/Trae：提供配置复制、工具列表、stdio server 健康检查、示例调用和常见错误提示。",
+      "description": "让个人用户能把 Cortex 接入 Codex/Claude/Claude Code/Trae 等工具，同时看到每个 MCP 工具能访问哪些个人资产、是否允许写入、最近调用证据。",
       "dependencies": ["feat-004", "feat-009"],
       "status": "planned",
       "acceptance_criteria": [
@@ -140,23 +157,23 @@
         "展示 cortex.list_spaces/add_memory/search/get_recent 的参数示例",
         "提供本地 stdio server 可运行性检查",
         "MCP 工具调用示例必须显式包含 space",
-        "文档或 UI 覆盖 Codex/Claude 客户端配置路径"
+        "MCP 页面展示工具权限、数据访问范围和最近调用证据"
       ]
     },
     {
       "id": "feat-013",
-      "name": "本地优先数据主权：导入/导出/销毁",
+      "name": "个人数据主权：导入、导出、销毁",
       "priority": "P0_core",
       "pillar": "用户数据主权",
-      "description": "提供开放格式导出、单空间导出、全量导出、空间删除/销毁确认，确保用户能带走或删除自己的记忆资产。",
+      "description": "提供开放格式导入/导出、单空间导出、全量导出、个人数据销毁确认，确保用户能带走或删除自己的记忆、Agent 轨迹、Skill 配置、MCP 调用证据和 Harness 交接记录。",
       "dependencies": ["feat-003", "feat-007"],
       "status": "planned",
       "acceptance_criteria": [
         "支持按 space 导出 Markdown/JSON",
-        "支持全量导出所有 spaces 和 memories",
-        "删除 space 前显示会删除哪些记忆",
-        "导出内容包含 metadata、created_at、space 标识",
-        "测试覆盖导出格式和删除确认流程"
+        "支持全量导出 memories、agents、skills、mcp bindings、harness records",
+        "销毁前显示将删除哪些个人资产和对应空间",
+        "导出内容包含 metadata、created_at、space、source、linked_asset 标识",
+        "导入时必须选择目标 space，禁止导入到混沌全局池"
       ]
     },
     {
@@ -164,143 +181,142 @@
       "name": "Cortex Agent 本地客户端雏形",
       "priority": "P0_core",
       "pillar": "本地优先产品形态",
-      "description": "提供本地运行入口，让个人空间默认本地优先。至少包含启动脚本、状态页、数据库路径说明、MCP server 启动说明。",
+      "description": "提供个人本地运行入口，让个人空间默认本地优先。至少包含启动脚本、状态页、数据库路径说明、MCP server 启动说明和个人资产存储状态。",
       "dependencies": ["feat-004", "feat-007", "feat-012"],
       "status": "planned",
       "acceptance_criteria": [
         "一条命令启动本地 API 与 MCP server",
-        "状态页显示 SQLite 路径和服务状态",
-        "个人空间默认本地存储",
+        "状态页显示 SQLite 路径、MCP server 状态和个人资产统计",
+        "个人空间默认本地存储，项目空间可选本地或云端",
         "启动失败给出可操作错误",
-        "标准验证路径覆盖本地模式"
+        "前端明确显示个人数据没有绑定到某个模型或工具"
       ]
     },
     {
       "id": "feat-015",
-      "name": "Team Space 基础版",
-      "priority": "P1_differentiator",
-      "pillar": "三层空间架构",
-      "description": "实现团队空间基础模型和只读/读写权限占位，让产品符合 PRD 的个人/项目/团队三层空间架构。",
-      "dependencies": ["feat-010"],
+      "name": "Agent 资产与权限面板",
+      "priority": "P0_core",
+      "pillar": "个人 Agent 资产",
+      "description": "把 Agent 从聊天角色变成个人资产：展示每个 Agent 的用途、可读空间、可写空间、可调用 MCP 工具、最近运行记录和是否允许写入长期记忆。",
+      "dependencies": ["feat-009", "feat-010", "feat-012"],
       "status": "planned",
       "acceptance_criteria": [
-        "SpaceType 支持 team",
-        "team space 与 personal/project 查询隔离",
-        "前端显示团队空间分区和权限状态",
-        "MCP space 格式支持 team:{name}",
-        "测试覆盖 team 与 personal/project 隔离"
+        "左侧或主区存在 Agents 资产入口",
+        "Agent 列表展示用途、状态、可访问 space 和最近运行时间",
+        "Agent 详情展示可读/可写边界和 MCP 工具权限",
+        "Agent 默认不得自动写入长期记忆，必须进入沉淀队列或用户确认",
+        "Agent 运行证据可关联到 memory、skill、mcp 和 harness 记录"
       ]
     },
     {
       "id": "feat-016",
-      "name": "L3 对话记忆与 Agent 调用归档",
-      "priority": "P1_differentiator",
-      "pillar": "长期记忆层级",
-      "description": "在 L2 原始内容之外增加 L3 对话记忆：归档 Agent 调用、对话摘要、工具调用结果，并继续受 space 隔离约束。",
-      "dependencies": ["feat-003", "feat-010"],
+      "name": "Skill 资产库",
+      "priority": "P0_core",
+      "pillar": "个人 Skill 资产",
+      "description": "把 Skill 作为可管理的个人能力资产：展示用途、输入输出、依赖记忆空间、可调用 MCP、最近运行记录和是否允许产生候选记忆。",
+      "dependencies": ["feat-009", "feat-010"],
       "status": "planned",
       "acceptance_criteria": [
-        "新增 conversation/session 级记忆模型",
-        "对话归档必须绑定 space",
-        "支持按 space 查看对话摘要",
-        "MCP 可检索 L3 摘要但不能跨空间",
-        "E2E 覆盖 L2 与 L3 同空间召回"
+        "左侧或主区存在 Skills 资产入口",
+        "Skill 列表展示用途、输入输出、关联 space 和最近运行时间",
+        "Skill 详情展示依赖、权限、输出策略和记忆写入策略",
+        "Skill 输出若要长期保存，必须进入沉淀队列或用户确认",
+        "Skill 可与 Agent、Memory、MCP 调用证据关联"
       ]
     },
     {
       "id": "feat-017",
-      "name": "空间智能切换建议",
-      "priority": "P1_differentiator",
-      "pillar": "边界感体验",
-      "description": "根据当前目录、项目名、用户选择或上下文给出推荐 space，但默认不自动跨空间读取，用户必须确认。",
-      "dependencies": ["feat-010", "feat-012"],
+      "name": "Harness 运行证据与交接面板",
+      "priority": "P0_core",
+      "pillar": "个人 AI 工作流治理",
+      "description": "把 harness 从隐藏流程变成用户可见资产：展示当前 feature 状态、验证命令、Evaluator/QA 结论、handoff、边界约束和下一步行动。",
+      "dependencies": ["feat-009"],
       "status": "planned",
       "acceptance_criteria": [
-        "根据 cwd/project name 推荐 project:{name}",
-        "无法判断时要求用户选择 space",
-        "推荐不等于授权，跨空间仍需显式确认",
-        "前端和 MCP 错误 hint 能提示候选 space",
-        "测试覆盖误选空间不会泄漏数据"
+        "左侧或右侧 Inspector 存在 Harness 入口",
+        "展示当前 feature、状态、验收标准和验证命令",
+        "展示最近一次 init/test/lint/typecheck 结果摘要",
+        "展示 Evaluator、QA、session-handoff 的当前状态",
+        "Harness 记录可导出，并作为个人项目资产保存"
       ]
     },
     {
       "id": "feat-018",
-      "name": "记忆迁移工具",
+      "name": "Agent、Skill、MCP 调用轨迹归档",
       "priority": "P1_differentiator",
-      "pillar": "反厂商锁定",
-      "description": "从 ChatGPT/Claude/Notion/Markdown 导入历史记忆，导入时要求用户选择目标 space，避免混沌记忆池。",
-      "dependencies": ["feat-013"],
+      "pillar": "长期记忆层级",
+      "description": "在 L2 原始内容之外增加 L3 调用记忆：归档 Agent 运行、Skill 执行、MCP 调用、工具结果摘要，并继续受 space 隔离约束。",
+      "dependencies": ["feat-015", "feat-016", "feat-012"],
       "status": "planned",
       "acceptance_criteria": [
-        "支持 Markdown/JSON 导入",
-        "导入必须选择目标 space",
-        "导入前预览条目数量和 metadata",
-        "导入失败可回滚",
-        "测试覆盖导入到 personal/project 后互不污染"
+        "新增调用轨迹或 session 级记忆模型",
+        "每条轨迹必须绑定 space、agent/skill/mcp 来源和时间",
+        "支持按 space 查看 Agent/Skill/MCP 运行摘要",
+        "调用轨迹可生成候选记忆，但不得自动污染长期记忆",
+        "MCP 可检索同空间轨迹摘要但不能跨空间"
       ]
     },
     {
       "id": "feat-019",
-      "name": "L4 事实提取早期版",
+      "name": "个人记忆迁移工具",
       "priority": "P1_differentiator",
-      "pillar": "中期护城河",
-      "description": "从 L2/L3 内容中提取结构化事实、偏好、约定，带置信度和来源引用。先做人工确认流，不自动污染画像。",
-      "dependencies": ["feat-016"],
+      "pillar": "反厂商锁定",
+      "description": "从 ChatGPT/Claude/Notion/Markdown/本地文件导入历史个人记忆，导入时要求用户选择目标 space，避免混沌记忆池。",
+      "dependencies": ["feat-013"],
       "status": "planned",
       "acceptance_criteria": [
-        "支持从 memory 生成候选事实",
-        "候选事实包含 source memory id 和 confidence",
-        "用户确认后才写入事实层",
-        "事实层按 space 隔离",
-        "测试覆盖低置信度事实不会自动生效"
+        "支持 Markdown/JSON 导入",
+        "导入必须选择目标 personal 或 project space",
+        "导入前预览条目数量、来源和 metadata",
+        "导入失败可回滚",
+        "导入后保留来源工具，证明数据不再被原模型/工具锁定"
       ]
     },
     {
       "id": "feat-020",
-      "name": "团队协作、审计与权限完整版",
-      "priority": "P2_growth",
-      "pillar": "团队/商业化",
-      "description": "扩展 Team Space：成员、角色、访问审计、共享知识、团队 MCP token，为 Team/Pro Plus 奠定基础。",
-      "dependencies": ["feat-015"],
+      "name": "L4 个人事实提取早期版",
+      "priority": "P1_differentiator",
+      "pillar": "中期护城河",
+      "description": "从个人 L2/L3 内容中提取结构化事实、偏好、约定，带置信度和来源引用。先做人工确认流，不自动污染画像。",
+      "dependencies": ["feat-018"],
       "status": "planned",
       "acceptance_criteria": [
-        "team space 支持成员和角色",
-        "每次读取/写入有审计记录",
-        "团队 MCP 调用不读取个人空间",
-        "前端可查看访问审计",
-        "E2E 覆盖团队权限拒绝路径"
+        "支持从 memory 或调用轨迹生成候选事实",
+        "候选事实包含 source memory/session id 和 confidence",
+        "用户确认后才写入事实层",
+        "事实层按 space 隔离",
+        "低置信度事实不会自动生效"
       ]
     },
     {
       "id": "feat-021",
-      "name": "空间模板市场雏形",
+      "name": "项目空间增强：个人多项目隔离",
       "priority": "P2_growth",
-      "pillar": "生态增长",
-      "description": "提供软件项目、咨询案件、研究课题等空间模板，帮助用户快速创建带边界说明和 metadata schema 的空间。",
-      "dependencies": ["feat-011", "feat-015"],
+      "pillar": "个人多身份扩展",
+      "description": "在个人资产底座稳定后，增强项目空间：项目模板、项目级 Agent/Skill 权限、项目导入导出、从 cwd 推荐项目空间。",
+      "dependencies": ["feat-009", "feat-015", "feat-016"],
       "status": "planned",
       "acceptance_criteria": [
         "内置至少 3 个空间模板",
-        "模板包含默认边界说明和 metadata schema",
+        "模板包含默认边界说明、metadata schema 和推荐 Agent/Skill 权限",
         "创建空间时可选择模板",
-        "模板不改变空间隔离规则",
-        "前端测试覆盖模板创建空间"
+        "根据 cwd/project name 推荐 project:{name}，但用户必须确认",
+        "项目空间不得读取 personal 记忆，除非用户显式授权"
       ]
     },
     {
       "id": "feat-022",
-      "name": "L5 用户画像与跨空间受控关联",
+      "name": "团队协作能力延后项",
       "priority": "P2_growth",
-      "pillar": "长期护城河",
-      "description": "在用户明确授权下，从事实层形成高层画像和受控跨空间引用。默认仍完全隔离，任何跨空间引用必须可解释、可撤销。",
-      "dependencies": ["feat-019", "feat-020"],
-      "status": "planned",
+      "pillar": "团队/商业化",
+      "description": "团队空间、成员权限、团队审计、共享知识和团队 MCP token 暂不进入个人优先阶段。等个人数据资产底座稳定后再规划。",
+      "dependencies": ["feat-021"],
+      "status": "deferred",
       "acceptance_criteria": [
-        "画像条目必须有来源事实和来源 space",
-        "跨空间引用默认关闭",
-        "用户可按条撤销画像或引用",
-        "MCP 返回结果说明是否使用画像",
-        "测试覆盖未授权时不会跨空间引用"
+        "不出现在近期前端主导航中",
+        "不阻塞个人 Memory、Agent、Skill、MCP、Harness 工作台",
+        "未来实现时必须保证 team space 永不读取 personal space",
+        "未来实现时必须有成员、角色、审计和团队导出能力"
       ]
     }
   ]
