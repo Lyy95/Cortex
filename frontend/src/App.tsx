@@ -241,286 +241,354 @@ function App() {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-zinc-950 text-zinc-950">
-      <main className="grid h-full grid-cols-1 bg-zinc-50 lg:grid-cols-[280px_minmax(0,1fr)_360px]">
-        <aside className="hidden min-h-0 border-r border-zinc-200 bg-zinc-950 text-zinc-100 lg:flex lg:flex-col">
-          <div className="border-b border-zinc-800 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-400">
-              Cortex
-            </p>
-            <h1 className="mt-2 text-lg font-semibold">AI 记忆工作台</h1>
+    <div className="h-screen overflow-hidden bg-[#f2f2f2] text-[#202124]">
+      <main className="grid h-full grid-cols-1 overflow-hidden rounded-[10px] border border-zinc-300 bg-white shadow-sm lg:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className="hidden min-h-0 border-r border-zinc-200 bg-[#f4f4f5] lg:flex lg:flex-col">
+          <div className="flex h-11 items-center gap-2 border-b border-zinc-200 px-4">
+            <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+            <span className="h-3 w-3 rounded-full bg-[#ffbd2e]" />
+            <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+            <span className="ml-2 h-3 w-3 rounded-[3px] border border-zinc-400" />
+            <span className="ml-4 text-zinc-400">←</span>
+            <span className="text-zinc-300">→</span>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-3 py-3">
-            <div className="mb-4 grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="border border-zinc-800 bg-zinc-900 px-2 py-2">
-                <div className="text-zinc-500">个人</div>
-                <div className="mt-1 text-base font-semibold">{personalSpace ? 1 : 0}</div>
-              </div>
-              <div className="border border-zinc-800 bg-zinc-900 px-2 py-2">
-                <div className="text-zinc-500">项目</div>
-                <div className="mt-1 text-base font-semibold">{projectSpaces.length}</div>
-              </div>
-              <div className="border border-zinc-800 bg-zinc-900 px-2 py-2">
-                <div className="text-zinc-500">记忆</div>
-                <div className="mt-1 text-base font-semibold">{totalMemoryCount}</div>
-              </div>
+          <nav className="space-y-1 px-2 py-3 text-sm text-zinc-700">
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="text-base">↗</span>
+              <span>新对话</span>
             </div>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="text-base">⌕</span>
+              <span>搜索</span>
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="text-base">⌘</span>
+              <span>插件</span>
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="text-base">◷</span>
+              <span>自动化</span>
+            </div>
+          </nav>
 
-            <div className="mb-5">
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                  个人空间
-                </h2>
-                {!personalSpace ? (
-                  <button
-                    className="border border-zinc-700 px-2 py-1 text-xs text-zinc-300 disabled:text-zinc-600"
-                    disabled={isCreatingPersonal}
-                    onClick={handleCreatePersonal}
-                    type="button"
-                  >
-                    {isCreatingPersonal ? "创建中" : "创建"}
-                  </button>
-                ) : null}
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+            <div className="px-3 pb-2 pt-3 text-sm text-zinc-400">项目</div>
+
+            <div className="mb-4">
+              <div className="flex items-center gap-2 px-3 py-2 text-sm text-zinc-600">
+                <span>□</span>
+                <span>Cortex</span>
               </div>
-              {personalSpace ? (
+
+              <button
+                className={`flex w-full items-center justify-between rounded-[7px] px-3 py-2 text-left text-sm ${
+                  personalSpace && selectedSpaceId === personalSpace.id
+                    ? "bg-zinc-200 text-zinc-950"
+                    : "text-zinc-700 hover:bg-zinc-200/70"
+                }`}
+                disabled={!personalSpace}
+                onClick={() => personalSpace && setSelectedSpaceId(personalSpace.id)}
+                type="button"
+              >
+                <span className="truncate pl-5">{personalSpace?.name ?? "Personal"}</span>
+                <span className="ml-2 shrink-0 text-xs text-zinc-500">
+                  {personalSpace?.memory_count ?? 0}
+                </span>
+              </button>
+
+              <div className="mt-2 px-3 text-xs text-zinc-400">个人空间</div>
+              {!personalSpace ? (
                 <button
-                  className={`w-full border px-3 py-2.5 text-left text-sm ${
-                    selectedSpaceId === personalSpace.id
-                      ? "border-emerald-500 bg-emerald-500/10 text-white"
-                      : "border-transparent text-zinc-300 hover:bg-zinc-900"
-                  }`}
-                  onClick={() => setSelectedSpaceId(personalSpace.id)}
+                  className="ml-3 mt-2 rounded-[7px] border border-zinc-300 px-3 py-1.5 text-xs text-zinc-700 disabled:text-zinc-400"
+                  disabled={isCreatingPersonal}
+                  onClick={handleCreatePersonal}
                   type="button"
                 >
-                  <span className="block truncate font-medium">{personalSpace.name}</span>
-                  <span className="mt-1 block text-xs text-zinc-500">
-                    {personalSpace.memory_count ?? 0} 条记忆
-                  </span>
+                  {isCreatingPersonal ? "创建中" : "创建个人空间"}
                 </button>
-              ) : (
-                <p className="px-1 text-xs leading-5 text-zinc-500">
-                  还没有个人空间。创建后，私人记忆会留在 personal 边界内。
-                </p>
-              )}
+              ) : null}
             </div>
 
-            <div>
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                  项目空间
-                </h2>
-                {loadState === "loading" ? (
-                  <span className="text-xs text-zinc-600">加载中</span>
-                ) : null}
+            <div className="mb-2 flex items-center justify-between px-3 text-xs text-zinc-400">
+              <span>项目空间</span>
+              {loadState === "loading" ? <span>加载中</span> : null}
+            </div>
+            {projectSpaces.length === 0 ? (
+              <div className="mx-3 rounded-[7px] border border-dashed border-zinc-300 px-3 py-4 text-center text-xs text-zinc-500">
+                暂无项目空间
               </div>
-              {projectSpaces.length === 0 ? (
-                <div className="border border-dashed border-zinc-800 px-3 py-5 text-center text-xs text-zinc-500">
-                  暂无项目空间
-                </div>
-              ) : (
-                <ul className="grid gap-1">
-                  {projectSpaces.map((space) => (
-                    <li key={space.id}>
-                      <button
-                        className={`w-full border px-3 py-2.5 text-left text-sm ${
-                          selectedSpaceId === space.id
-                            ? "border-emerald-500 bg-emerald-500/10 text-white"
-                            : "border-transparent text-zinc-300 hover:bg-zinc-900"
-                        }`}
-                        onClick={() => setSelectedSpaceId(space.id)}
-                        type="button"
-                      >
-                        <span className="block truncate font-medium">{space.name}</span>
-                        <span className="mt-1 block text-xs text-zinc-500">
-                          {space.memory_count ?? 0} 条记忆
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            ) : (
+              <ul className="space-y-1">
+                {projectSpaces.map((space) => (
+                  <li key={space.id}>
+                    <button
+                      className={`flex w-full items-center justify-between rounded-[7px] px-3 py-2 text-left text-sm ${
+                        selectedSpaceId === space.id
+                          ? "bg-zinc-200 text-zinc-950"
+                          : "text-zinc-700 hover:bg-zinc-200/70"
+                      }`}
+                      onClick={() => setSelectedSpaceId(space.id)}
+                      type="button"
+                    >
+                      <span className="truncate pl-5">{space.name}</span>
+                      <span className="ml-2 shrink-0 text-xs text-zinc-500">
+                        {space.memory_count ?? 0}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-4 px-3 text-xs text-zinc-400">统计</div>
+            <div className="mx-3 mt-2 grid grid-cols-3 gap-1 text-center text-xs text-zinc-500">
+              <div className="rounded-[7px] bg-white px-2 py-2">
+                <div>个人</div>
+                <div className="mt-1 text-sm font-medium text-zinc-900">{personalSpace ? 1 : 0}</div>
+              </div>
+              <div className="rounded-[7px] bg-white px-2 py-2">
+                <div>项目</div>
+                <div className="mt-1 text-sm font-medium text-zinc-900">{projectSpaces.length}</div>
+              </div>
+              <div className="rounded-[7px] bg-white px-2 py-2">
+                <div>记忆</div>
+                <div className="mt-1 text-sm font-medium text-zinc-900">{totalMemoryCount}</div>
+              </div>
             </div>
           </div>
 
-          <form className="border-t border-zinc-800 p-3" onSubmit={handleCreateProject}>
-            <label className="grid gap-1 text-xs font-medium text-zinc-400">
+          <form className="border-t border-zinc-200 p-3" onSubmit={handleCreateProject}>
+            <label className="grid gap-1 text-xs text-zinc-500">
               项目名称
               <input
-                className="border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+                className="rounded-[7px] border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
                 maxLength={255}
                 onChange={(event) => setProjectName(event.target.value)}
                 placeholder="例如 Cortex"
                 value={projectName}
               />
             </label>
-            <label className="mt-2 grid gap-1 text-xs font-medium text-zinc-400">
+            <label className="mt-2 grid gap-1 text-xs text-zinc-500">
               边界说明
               <textarea
-                className="min-h-16 resize-y border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-emerald-500"
+                className="min-h-16 resize-y rounded-[7px] border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-500"
                 onChange={(event) => setProjectDescription(event.target.value)}
                 placeholder="这个空间保存什么，不保存什么"
                 value={projectDescription}
               />
             </label>
             <button
-              className="mt-2 w-full bg-zinc-100 px-3 py-2 text-sm font-semibold text-zinc-950 disabled:bg-zinc-700 disabled:text-zinc-500"
+              className="mt-2 w-full rounded-[7px] bg-zinc-900 px-3 py-2 text-sm font-medium text-white disabled:bg-zinc-300"
               disabled={isCreatingProject}
               type="submit"
             >
               {isCreatingProject ? "创建中" : "创建项目空间"}
             </button>
           </form>
+
+          <div className="flex items-center justify-between border-t border-zinc-200 px-4 py-3 text-sm text-zinc-700">
+            <span>⚙ 设置</span>
+            <span className="text-zinc-400">▯</span>
+          </div>
         </aside>
 
         <section className="flex min-h-0 flex-col bg-white">
-          <header className="flex items-center justify-between border-b border-zinc-200 px-5 py-3">
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-zinc-500">当前空间</p>
-              <h2 className="truncate text-lg font-semibold">
-                {selectedSpace ? selectedSpace.name : "请选择一个空间"}
-              </h2>
+          <header className="flex h-11 shrink-0 items-center justify-between border-b border-zinc-200 px-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <h1 className="truncate text-sm font-medium">AI 记忆工作台</h1>
+              <span className="text-zinc-400">...</span>
             </div>
-            {selectedSpace ? (
-              <span className="shrink-0 border border-zinc-200 px-2.5 py-1 text-xs text-zinc-600">
-                {formatSpaceType(selectedSpace.space_type)}
+            <div className="flex items-center gap-3 text-sm text-zinc-500">
+              <span className="hidden rounded-[7px] border border-zinc-200 px-2 py-1 sm:inline">
+                {selectedSpace ? formatSpaceType(selectedSpace.space_type) : "未选择空间"}
               </span>
-            ) : null}
+              <span>⌁</span>
+              <span>▭</span>
+              <span>◧</span>
+            </div>
           </header>
 
-          {error ? (
-            <div className="border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700" role="alert">
-              {error}
-            </div>
-          ) : null}
-
-          {memoryError ? (
-            <div className="border-b border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700" role="alert">
-              {memoryError}
-            </div>
-          ) : null}
-
-          <div className="flex-1 overflow-y-auto px-4 py-5">
-            <div className="mx-auto flex max-w-3xl flex-col gap-4">
-              <div className="self-start border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-6 text-zinc-700">
-                用个人空间和项目空间隔离长期记忆，通过 REST 与 MCP 给 AI 工具调用。
-              </div>
-
-              {memories.length === 0 ? (
-                <div className="border border-dashed border-zinc-300 px-6 py-10 text-center text-sm text-zinc-500">
-                  当前空间暂无记忆
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+            <div className="mx-auto max-w-3xl space-y-5">
+              {error ? (
+                <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                  {error}
                 </div>
-              ) : (
-                memories.map((memory) => (
-                  <article
-                    className="self-start border border-zinc-200 bg-white px-4 py-3 shadow-sm"
-                    key={memory.id}
-                  >
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-zinc-900">
-                      {memory.content}
+              ) : null}
+
+              {memoryError ? (
+                <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                  {memoryError}
+                </div>
+              ) : null}
+
+              <section className="space-y-3">
+                <p className="text-sm leading-6 text-zinc-900">
+                  当前空间：
+                  <span className="font-medium">
+                    {selectedSpace ? selectedSpace.name : "请选择一个空间"}
+                  </span>
+                  。Cortex 会把长期记忆按个人空间、项目空间隔离，并通过 MCP 给 AI 工具调用。
+                </p>
+                <div className="inline-flex items-center rounded-[7px] bg-zinc-100 px-2 py-1 font-mono text-sm text-zinc-700">
+                  http://127.0.0.1:5173/
+                </div>
+              </section>
+
+              <section className="rounded-[8px] border border-zinc-200 bg-white p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-zinc-100 text-zinc-500">
+                    ▣
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-medium">当前记忆流</h2>
+                    <p className="text-sm text-zinc-500">
+                      {memories.length} 条最近记忆，空间内检索互不跨界。
                     </p>
-                    {memory.metadata ? (
-                      <p className="mt-3 break-all font-mono text-xs text-zinc-500">
-                        {memory.metadata}
-                      </p>
-                    ) : null}
-                  </article>
-                ))
-              )}
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  {memories.length === 0 ? (
+                    <div className="rounded-[8px] border border-dashed border-zinc-300 px-5 py-8 text-center text-sm text-zinc-500">
+                      当前空间暂无记忆
+                    </div>
+                  ) : (
+                    memories.map((memory) => (
+                      <article className="rounded-[8px] border border-zinc-200 bg-zinc-50 px-4 py-3" key={memory.id}>
+                        <p className="whitespace-pre-wrap text-sm leading-6 text-zinc-900">
+                          {memory.content}
+                        </p>
+                        {memory.metadata ? (
+                          <p className="mt-3 break-all font-mono text-xs text-zinc-500">
+                            {memory.metadata}
+                          </p>
+                        ) : null}
+                      </article>
+                    ))
+                  )}
+                </div>
+              </section>
+
+              <section className="rounded-[8px] border border-zinc-200 bg-white p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-zinc-100 text-zinc-500">
+                      ⌕
+                    </div>
+                    <div>
+                      <h2 className="text-sm font-medium">语义搜索</h2>
+                      <p className="text-sm text-zinc-500">只搜索当前选中的 Memory Space。</p>
+                    </div>
+                  </div>
+                </div>
+
+                <form className="mt-4 flex gap-2" onSubmit={handleSearch}>
+                  <input
+                    className="min-w-0 flex-1 rounded-[8px] border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500"
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="搜索当前空间"
+                    value={query}
+                  />
+                  <button
+                    className="rounded-[8px] bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:bg-zinc-300"
+                    disabled={!selectedSpaceId || isSearching}
+                    type="submit"
+                  >
+                    {isSearching ? "搜索中" : "搜索"}
+                  </button>
+                </form>
+
+                <div className="mt-4 space-y-3">
+                  {searchResults.length === 0 ? (
+                    <div className="rounded-[8px] border border-dashed border-zinc-300 px-4 py-6 text-center text-sm text-zinc-500">
+                      暂无搜索结果
+                    </div>
+                  ) : (
+                    searchResults.map((memory) => (
+                      <article className="rounded-[8px] border border-zinc-200 bg-zinc-50 p-3" key={memory.id}>
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="text-sm leading-6 text-zinc-800">{memory.content}</p>
+                          <span className="font-mono text-xs text-emerald-700">
+                            {memory.similarity.toFixed(3)}
+                          </span>
+                        </div>
+                        {memory.metadata ? (
+                          <p className="mt-3 break-all font-mono text-xs text-zinc-500">
+                            {memory.metadata}
+                          </p>
+                        ) : null}
+                      </article>
+                    ))
+                  )}
+                </div>
+              </section>
+
+              <section className="rounded-[8px] border border-zinc-200 bg-white p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-[8px] bg-zinc-100 text-zinc-500">
+                    ⊞
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-medium">MCP 接入</h2>
+                    <p className="text-sm text-zinc-500">把 Cortex 挂到 Codex、Claude 或其他 MCP 客户端。</p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-2 text-xs sm:grid-cols-2">
+                  {["cortex.list_spaces", "cortex.add_memory", "cortex.search", "cortex.get_recent"].map((tool) => (
+                    <span className="rounded-[7px] border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono" key={tool}>
+                      {tool}
+                    </span>
+                  ))}
+                </div>
+
+                <pre className="mt-4 max-h-56 overflow-auto rounded-[8px] bg-zinc-950 p-4 text-xs leading-5 text-zinc-100">
+                  <code>{MCP_CONFIG}</code>
+                </pre>
+              </section>
             </div>
           </div>
 
-          <form className="border-t border-zinc-200 bg-zinc-50 px-4 py-3" onSubmit={handleWriteMemory}>
-            <div className="mx-auto grid max-w-3xl gap-2">
-              <label className="sr-only">写入记忆</label>
+          <form className="shrink-0 border-t border-zinc-200 bg-white px-4 py-4" onSubmit={handleWriteMemory}>
+            <div className="mx-auto max-w-3xl rounded-[22px] border border-zinc-200 bg-white px-4 py-3 shadow-sm">
+              <label className="mb-2 block text-sm font-medium text-zinc-700" htmlFor="memory-content">
+                写入记忆
+              </label>
               <textarea
                 aria-label="写入记忆"
-                className="min-h-24 resize-none border border-zinc-300 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-zinc-950"
+                className="min-h-20 w-full resize-none bg-transparent text-sm leading-6 text-zinc-900 outline-none placeholder:text-zinc-400"
+                id="memory-content"
                 onChange={(event) => setMemoryContent(event.target.value)}
-                placeholder="写入记忆：事实、约定、决策或偏好"
+                placeholder="要求后续变更、偏好、约定、项目决策..."
                 value={memoryContent}
               />
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <label className="sr-only">元数据</label>
+              <div className="mt-3 flex flex-col gap-2 border-t border-zinc-100 pt-3 sm:flex-row sm:items-center">
+                <label className="sr-only" htmlFor="memory-metadata">
+                  元数据
+                </label>
                 <input
-                  aria-label="元数据"
-                  className="min-w-0 flex-1 border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-950"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-xs text-zinc-600 outline-none placeholder:text-zinc-400"
+                  id="memory-metadata"
                   onChange={(event) => setMemoryMetadata(event.target.value)}
-                  placeholder='元数据，例如 {"source":"manual"}'
+                  placeholder='{"source":"manual","tags":["prd"]}'
                   value={memoryMetadata}
                 />
-                <button
-                  className="bg-zinc-950 px-4 py-2 text-sm font-semibold text-white disabled:bg-zinc-400"
-                  disabled={!selectedSpaceId || isWritingMemory}
-                  type="submit"
-                >
-                  {isWritingMemory ? "写入中" : "写入当前空间"}
-                </button>
+                <div className="flex items-center justify-between gap-3 sm:justify-end">
+                  <span className="text-xs text-zinc-500">默认权限⌄</span>
+                  <button
+                    className="h-9 rounded-full bg-zinc-900 px-4 text-sm font-medium text-white disabled:bg-zinc-300"
+                    disabled={!selectedSpaceId || isWritingMemory}
+                    type="submit"
+                  >
+                    {isWritingMemory ? "写入中" : "写入当前空间"}
+                  </button>
+                </div>
               </div>
             </div>
           </form>
         </section>
-
-        <aside className="hidden min-h-0 border-l border-zinc-200 bg-zinc-50 lg:flex lg:flex-col">
-          <div className="border-b border-zinc-200 px-4 py-4">
-            <h2 className="text-sm font-semibold">语义搜索</h2>
-            <form className="mt-3 flex gap-2" onSubmit={handleSearch}>
-              <input
-                className="min-w-0 flex-1 border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-950"
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="搜索当前空间"
-                value={query}
-              />
-              <button
-                className="bg-zinc-950 px-3 py-2 text-sm font-semibold text-white disabled:bg-zinc-400"
-                disabled={!selectedSpaceId || isSearching}
-                type="submit"
-              >
-                {isSearching ? "..." : "搜索"}
-              </button>
-            </form>
-          </div>
-
-          <div className="flex-1 overflow-y-auto px-4 py-4">
-            <div className="grid gap-3">
-              {searchResults.length === 0 ? (
-                <div className="border border-dashed border-zinc-300 px-4 py-8 text-center text-sm text-zinc-500">
-                  暂无搜索结果
-                </div>
-              ) : (
-                searchResults.map((memory) => (
-                  <article className="border border-zinc-200 bg-white p-3" key={memory.id}>
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="text-sm leading-6 text-zinc-800">{memory.content}</p>
-                      <span className="font-mono text-xs text-emerald-700">
-                        {memory.similarity.toFixed(3)}
-                      </span>
-                    </div>
-                    {memory.metadata ? (
-                      <p className="mt-3 break-all font-mono text-xs text-zinc-500">
-                        {memory.metadata}
-                      </p>
-                    ) : null}
-                  </article>
-                ))
-              )}
-            </div>
-          </div>
-
-          <div className="border-t border-zinc-200 p-4">
-            <h2 className="text-sm font-semibold">MCP 接入</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              {["cortex.list_spaces", "cortex.add_memory", "cortex.search", "cortex.get_recent"].map((tool) => (
-                <span className="border border-zinc-200 bg-white px-2 py-2 font-mono" key={tool}>
-                  {tool}
-                </span>
-              ))}
-            </div>
-            <pre className="mt-3 max-h-56 overflow-auto border border-zinc-900 bg-zinc-950 p-3 text-xs leading-5 text-zinc-100">
-              <code>{MCP_CONFIG}</code>
-            </pre>
-          </div>
-        </aside>
       </main>
     </div>
   );

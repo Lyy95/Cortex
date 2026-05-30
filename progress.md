@@ -237,3 +237,24 @@
 **说明**:
 - 本次仅修改前端工作台 UI、对应测试和进度记录。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 的变更不是本次工作产生，本次继续保持不处理。
+
+## 2026-05-30: Cortex Codex 风格客户端重构
+
+**操作**: 根据用户截图反馈，彻底切换到 Codex / Claude 客户端视觉语言。
+
+**完成范围**:
+- 改为浅灰左侧栏 + 白色主会话区 + 顶部工具栏 + 底部圆角输入框
+- 左侧保留新对话、搜索、插件、自动化、项目列表、空间统计、项目创建入口
+- 主会话区以对话流/文件卡片/工具卡片方式呈现记忆流、语义搜索、MCP 接入
+- 保留真实 API 工作流：空间选择、创建项目空间、写入记忆、语义搜索、MCP 配置展示
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 9 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+- 已打开本地页面：`http://127.0.0.1:5173/`
+
+**说明**:
+- 只修改 `frontend/src/App.tsx` 和 `progress.md`。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 的变更仍不是本次工作产生，本次未处理。
