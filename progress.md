@@ -335,3 +335,30 @@
 **说明**:
 - 本次只修改 `feature_list.json`、`progress.md` 和 `artifacts/status.md`。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
+
+## 2026-05-31: 按 Product Manager 结论收紧个人优先路线
+
+**操作**: 根据 agency-agents Product Manager 的产品分析，继续调整 `feature_list.json`。
+
+**产品判断**:
+- Cortex 近期定位收紧为“个人 AI 数据资产底座”。
+- Memory 是底座，MCP 是接口，Agent/Skill 是资产消费者和生产者，Harness 是工作流证据层。
+- “边界 Inspector”改为更轻量的“个人数据边界提示面板”，只回答当前 space、存储位置、读写权限、跨空间关闭等核心信任问题。
+- P0 分为“必须可用”和“轻量可见”，避免把 Agent/Skill/Harness 做成完整平台。
+
+**完成范围**:
+- 更新 `product_focus.positioning` 和 `p0_layers`。
+- 将 feat-010 改为 `Memory 工作台：写入、搜索、最近记忆、空间边界`。
+- 将 feat-011 提前为 `MCP 接入引导与健康检查`。
+- 将 feat-012 改为 `个人数据边界提示面板`。
+- 将 feat-013 拆小为 `个人数据导出/销毁基础版`，导入迁移后移到 P1。
+- 将 feat-015/feat-016 明确为 Agent/Skill 轻量资产面板，不做 runtime、编排、市场。
+- 将 L4 事实提取后移到 P2，团队协作继续 deferred。
+
+**验证结果**:
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+- `node -e "JSON.parse(...)"` ✅：`feature_list.json OK`
+
+**说明**:
+- 本次只修改 `feature_list.json`、`progress.md` 和 `artifacts/status.md`。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。

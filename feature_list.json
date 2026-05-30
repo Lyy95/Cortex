@@ -1,6 +1,6 @@
 {
   "product_focus": {
-    "positioning": "Cortex 是有边界感的 AI 记忆中枢，不是聊天客户端，也不是普通笔记应用。",
+    "positioning": "Cortex 是个人 AI 数据资产底座，通过 Memory Space、MCP 和本地优先存储，让记忆、Agent 轨迹、Skill 配置和工作流证据跨模型、跨工具流动，但始终有边界、归用户所有。",
     "current_stage": "个人优先：先把个人数据资产沉底，避免记忆被模型、工具或单一客户端绑架；团队协作延后。",
     "core_value": [
       "个人数据主权：记忆、Agent 轨迹、Skill 配置、MCP 调用证据和 Harness 交接记录都归用户所有",
@@ -10,17 +10,32 @@
       "边界感召回：所有写入、搜索、Agent/Skill/MCP 调用都必须明确空间和权限边界"
     ],
     "priority_definition": {
-      "P0_core": "个人用户必须先感受到：我的 AI 数据资产沉到底座里，不依附模型或工具",
-      "P1_differentiator": "强化个人 AI 工作流：Agent 轨迹、Skill 资产、MCP 调用、Harness 证据能互相关联",
+      "P0_core": "个人用户必须先感受到：我的 AI 数据资产沉到底座里，不依附模型或工具；P0 分为必须可用和轻量可见",
+      "P1_differentiator": "强化个人 AI 工作流：Agent/Skill/MCP 调用轨迹、记忆迁移、事实提取能互相关联",
       "P2_growth": "项目/团队/市场化能力，等个人资产底座稳定后再做"
+    },
+    "p0_layers": {
+      "must_work": [
+        "个人 Memory 工作台",
+        "MCP 接入引导与健康检查",
+        "个人数据边界提示面板",
+        "个人数据导出/销毁基础版"
+      ],
+      "lightweight_visible": [
+        "Agent 资产与权限轻量面板",
+        "Skill 资产库轻量面板",
+        "Harness 运行证据与交接面板"
+      ]
     },
     "near_term_scope": [
       "个人 Memory 工作台",
-      "Agent 资产与权限面板",
-      "Skill 资产库",
       "MCP 接入和调用边界",
+      "个人数据边界提示面板",
+      "个人数据导出/销毁基础版",
+      "Agent 资产与权限轻量面板",
+      "Skill 资产库轻量面板",
       "Harness 运行证据与交接面板",
-      "个人数据导入、导出、销毁"
+      "本地状态页和 MCP 配置"
     ],
     "deferred_scope": [
       "团队协作",
@@ -99,7 +114,7 @@
       "name": "个人数据资产工作台信息架构",
       "priority": "P0_core",
       "pillar": "个人资产底座",
-      "description": "把前端从 demo/聊天壳改为个人 AI 数据资产控制台：左侧是 Memory、Agents、Skills、MCP、Harness 资产入口；中间是当前资产工作区；右侧是边界、存储、调用证据和交接状态 Inspector。",
+      "description": "把前端从 demo/聊天壳改为个人 AI 数据资产控制台：左侧是 Memory、Agents、Skills、MCP、Harness 资产入口；中间默认是个人 Memory 工作台；右侧是轻量的个人数据边界提示和运行证据。",
       "dependencies": ["feat-005", "feat-006"],
       "status": "in-progress",
       "acceptance_criteria": [
@@ -107,121 +122,121 @@
         "首屏明确表达 Cortex 是个人数据资产底座，不是模型附属功能",
         "左侧导航包含 Memory、Agents、Skills、MCP、Harness，不把团队协作作为近期主入口",
         "中间主区默认展示个人 Memory 工作台：资产概览、沉淀入口、最近记忆、语义搜索",
-        "右侧 Inspector 展示本地优先、空间边界、MCP 调用约束、Harness 验证/交接状态",
+        "右侧提示面板展示本地优先、当前 space、MCP 调用约束、Harness 验证/交接状态",
         "所有写入、搜索、调用文案必须显式表达当前 personal 或 project 空间边界"
       ],
       "evidence": "上一版已初步重构为 Memory Center，但用户反馈需要进一步收敛为个人资产控制台；下一步只做前端信息架构，不做团队协作。"
     },
     {
       "id": "feat-010",
-      "name": "个人资产边界与 Inspector",
+      "name": "Memory 工作台：写入、搜索、最近记忆、空间边界",
       "priority": "P0_core",
-      "pillar": "个人数据主权",
-      "description": "为个人数据资产增加可见的边界策略：当前空间、可读/可写范围、本地/云端存储、MCP 调用权限、Agent/Skill 是否允许写入长期记忆。",
-      "dependencies": ["feat-002", "feat-004", "feat-009"],
+      "pillar": "个人 Memory 底座",
+      "description": "把 Memory 做成首屏核心工作台：个人空间优先，支持写入、搜索、最近记忆、空间选择和空间边界提示。这里证明 Cortex 首先是记忆资产底座，而不是聊天客户端。",
+      "dependencies": ["feat-003", "feat-005", "feat-006", "feat-009"],
       "status": "planned",
       "acceptance_criteria": [
-        "Inspector 显示当前资产属于 personal 或 project 空间",
-        "Inspector 显示当前资产的可读、可写、可导出和可销毁状态",
-        "所有 memory/search API 不允许跨 space 查询",
-        "MCP/Agent/Skill 调用缺失或非法 space 时展示结构化错误和 hint",
-        "前端错误提示说明当前操作被哪个边界规则拦截"
+        "默认展示 personal space 的记忆资产，项目空间作为可切换隔离区",
+        "支持写入长期记忆，写入表单明确显示目标 space",
+        "支持当前 space 内语义搜索，搜索结果展示 similarity 和 metadata",
+        "展示最近记忆和总数，不出现聊天气泡或消息发送语义",
+        "空状态、加载状态、错误状态都说明当前操作只发生在当前 space"
       ]
     },
     {
       "id": "feat-011",
-      "name": "个人记忆沉淀队列",
-      "priority": "P0_core",
-      "pillar": "长期记忆写入",
-      "description": "把写入记忆从单个 textarea 升级为个人资产沉淀队列：手动输入、Agent 候选记忆、Skill 输出、MCP 写入请求都先进入待确认区，由用户决定保存、合并、忽略或标记过期。",
-      "dependencies": ["feat-003", "feat-009"],
-      "status": "planned",
-      "acceptance_criteria": [
-        "沉淀入口明确显示目标 personal 或 project space",
-        "支持 source、tags、confidence、linked_agent、linked_skill、linked_mcp 基础元数据",
-        "Agent/Skill/MCP 产生的候选记忆默认需要用户确认后才写入长期记忆",
-        "写入成功后显示已写入哪个空间，并保留来源证据",
-        "写入失败时保留用户输入并展示可操作错误"
-      ]
-    },
-    {
-      "id": "feat-012",
       "name": "MCP 接入引导与健康检查",
       "priority": "P0_core",
       "pillar": "模型中立接入",
-      "description": "让个人用户能把 Cortex 接入 Codex/Claude/Claude Code/Trae 等工具，同时看到每个 MCP 工具能访问哪些个人资产、是否允许写入、最近调用证据。",
+      "description": "让个人用户能把 Cortex 接入 Codex/Claude/Claude Code/Trae 等工具，并理解 MCP 是跨模型、跨工具访问同一套记忆资产的接口。",
       "dependencies": ["feat-004", "feat-009"],
       "status": "planned",
       "acceptance_criteria": [
         "前端展示 MCP 配置并支持复制",
         "展示 cortex.list_spaces/add_memory/search/get_recent 的参数示例",
-        "提供本地 stdio server 可运行性检查",
+        "提供本地 stdio server 可运行性检查或明确的待接入状态",
         "MCP 工具调用示例必须显式包含 space",
-        "MCP 页面展示工具权限、数据访问范围和最近调用证据"
+        "MCP 页面展示工具能读写哪些数据，以及写入长期记忆是否需要确认"
+      ]
+    },
+    {
+      "id": "feat-012",
+      "name": "个人数据边界提示面板",
+      "priority": "P0_core",
+      "pillar": "个人数据主权",
+      "description": "用轻量提示面板回答用户最关心的问题：当前数据属于哪个 space、存在哪里、谁能读取、谁能写入、跨空间读取是否关闭。不做复杂权限后台。",
+      "dependencies": ["feat-009", "feat-010", "feat-011"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "提示面板显示当前 active space：personal 或 project:{name}",
+        "提示面板显示当前存储策略：本地优先或云端",
+        "提示面板显示 MCP/Agent/Skill 是否允许读取和写入当前 space",
+        "提示面板明确展示跨空间读取默认关闭",
+        "提示面板说明 Agent/Skill 写入长期记忆需要用户确认"
       ]
     },
     {
       "id": "feat-013",
-      "name": "个人数据主权：导入、导出、销毁",
+      "name": "个人数据导出/销毁基础版",
       "priority": "P0_core",
       "pillar": "用户数据主权",
-      "description": "提供开放格式导入/导出、单空间导出、全量导出、个人数据销毁确认，确保用户能带走或删除自己的记忆、Agent 轨迹、Skill 配置、MCP 调用证据和 Harness 交接记录。",
-      "dependencies": ["feat-003", "feat-007"],
+      "description": "先做最小可证明的数据主权：用户可以按 space 导出 Markdown/JSON，也可以看到销毁确认。导入和迁移工具延后，不混在 P0。",
+      "dependencies": ["feat-003", "feat-007", "feat-010"],
       "status": "planned",
       "acceptance_criteria": [
         "支持按 space 导出 Markdown/JSON",
-        "支持全量导出 memories、agents、skills、mcp bindings、harness records",
+        "支持全量导出现有 memories 和 spaces",
         "销毁前显示将删除哪些个人资产和对应空间",
-        "导出内容包含 metadata、created_at、space、source、linked_asset 标识",
-        "导入时必须选择目标 space，禁止导入到混沌全局池"
+        "导出内容包含 metadata、created_at、space、source 标识",
+        "前端文案明确说明用户可以带走或删除自己的数据"
       ]
     },
     {
       "id": "feat-014",
-      "name": "Cortex Agent 本地客户端雏形",
+      "name": "本地状态页与 MCP 配置",
       "priority": "P0_core",
       "pillar": "本地优先产品形态",
-      "description": "提供个人本地运行入口，让个人空间默认本地优先。至少包含启动脚本、状态页、数据库路径说明、MCP server 启动说明和个人资产存储状态。",
-      "dependencies": ["feat-004", "feat-007", "feat-012"],
+      "description": "不急着做完整桌面客户端，先提供本地状态页：API 状态、SQLite 路径、MCP server 配置、个人资产统计和启动说明。",
+      "dependencies": ["feat-004", "feat-007", "feat-011"],
       "status": "planned",
       "acceptance_criteria": [
-        "一条命令启动本地 API 与 MCP server",
+        "展示一条命令启动本地 API 与 MCP server 的说明",
         "状态页显示 SQLite 路径、MCP server 状态和个人资产统计",
         "个人空间默认本地存储，项目空间可选本地或云端",
         "启动失败给出可操作错误",
-        "前端明确显示个人数据没有绑定到某个模型或工具"
+        "前端明确显示个人数据没有绑定到某个模型、工具或客户端"
       ]
     },
     {
       "id": "feat-015",
-      "name": "Agent 资产与权限面板",
+      "name": "Agent 资产与权限轻量面板",
       "priority": "P0_core",
       "pillar": "个人 Agent 资产",
-      "description": "把 Agent 从聊天角色变成个人资产：展示每个 Agent 的用途、可读空间、可写空间、可调用 MCP 工具、最近运行记录和是否允许写入长期记忆。",
-      "dependencies": ["feat-009", "feat-010", "feat-012"],
+      "description": "把 Agent 从聊天角色变成个人资产，但 v1 只做登记、权限和最近运行展示，不做 Agent runtime、编排或自动执行平台。",
+      "dependencies": ["feat-009", "feat-012"],
       "status": "planned",
       "acceptance_criteria": [
         "左侧或主区存在 Agents 资产入口",
         "Agent 列表展示用途、状态、可访问 space 和最近运行时间",
         "Agent 详情展示可读/可写边界和 MCP 工具权限",
-        "Agent 默认不得自动写入长期记忆，必须进入沉淀队列或用户确认",
-        "Agent 运行证据可关联到 memory、skill、mcp 和 harness 记录"
+        "明确标注 v1 不执行 Agent，只展示资产登记和权限",
+        "Agent 写入长期记忆必须经过用户确认"
       ]
     },
     {
       "id": "feat-016",
-      "name": "Skill 资产库",
+      "name": "Skill 资产库轻量面板",
       "priority": "P0_core",
       "pillar": "个人 Skill 资产",
-      "description": "把 Skill 作为可管理的个人能力资产：展示用途、输入输出、依赖记忆空间、可调用 MCP、最近运行记录和是否允许产生候选记忆。",
-      "dependencies": ["feat-009", "feat-010"],
+      "description": "把 Skill 作为个人能力资产，但 v1 只展示用途、输入输出、依赖空间和输出策略，不做 Skill 市场或复杂执行平台。",
+      "dependencies": ["feat-009", "feat-012"],
       "status": "planned",
       "acceptance_criteria": [
         "左侧或主区存在 Skills 资产入口",
         "Skill 列表展示用途、输入输出、关联 space 和最近运行时间",
         "Skill 详情展示依赖、权限、输出策略和记忆写入策略",
-        "Skill 输出若要长期保存，必须进入沉淀队列或用户确认",
-        "Skill 可与 Agent、Memory、MCP 调用证据关联"
+        "明确标注 v1 不做 Skill 市场",
+        "Skill 输出若要长期保存，必须经过用户确认"
       ]
     },
     {
@@ -229,7 +244,7 @@
       "name": "Harness 运行证据与交接面板",
       "priority": "P0_core",
       "pillar": "个人 AI 工作流治理",
-      "description": "把 harness 从隐藏流程变成用户可见资产：展示当前 feature 状态、验证命令、Evaluator/QA 结论、handoff、边界约束和下一步行动。",
+      "description": "把 harness 从隐藏流程变成 AI coding 项目的可见证据资产：展示当前 feature 状态、验证命令、Evaluator/QA 结论、handoff、边界约束和下一步行动。不泛化成通用 DevOps。",
       "dependencies": ["feat-009"],
       "status": "planned",
       "acceptance_criteria": [
@@ -246,7 +261,7 @@
       "priority": "P1_differentiator",
       "pillar": "长期记忆层级",
       "description": "在 L2 原始内容之外增加 L3 调用记忆：归档 Agent 运行、Skill 执行、MCP 调用、工具结果摘要，并继续受 space 隔离约束。",
-      "dependencies": ["feat-015", "feat-016", "feat-012"],
+      "dependencies": ["feat-011", "feat-015", "feat-016"],
       "status": "planned",
       "acceptance_criteria": [
         "新增调用轨迹或 session 级记忆模型",
@@ -261,7 +276,7 @@
       "name": "个人记忆迁移工具",
       "priority": "P1_differentiator",
       "pillar": "反厂商锁定",
-      "description": "从 ChatGPT/Claude/Notion/Markdown/本地文件导入历史个人记忆，导入时要求用户选择目标 space，避免混沌记忆池。",
+      "description": "在导出/销毁基础能力稳定后，再从 ChatGPT/Claude/Notion/Markdown/本地文件导入历史个人记忆。导入时要求用户选择目标 space，避免混沌记忆池。",
       "dependencies": ["feat-013"],
       "status": "planned",
       "acceptance_criteria": [
@@ -275,9 +290,9 @@
     {
       "id": "feat-020",
       "name": "L4 个人事实提取早期版",
-      "priority": "P1_differentiator",
+      "priority": "P2_growth",
       "pillar": "中期护城河",
-      "description": "从个人 L2/L3 内容中提取结构化事实、偏好、约定，带置信度和来源引用。先做人工确认流，不自动污染画像。",
+      "description": "从个人 L2/L3 内容中提取结构化事实、偏好、约定，带置信度和来源引用。该能力价值高但容易污染长期记忆，必须等调用轨迹和确认流稳定后再做。",
       "dependencies": ["feat-018"],
       "status": "planned",
       "acceptance_criteria": [
@@ -293,7 +308,7 @@
       "name": "项目空间增强：个人多项目隔离",
       "priority": "P2_growth",
       "pillar": "个人多身份扩展",
-      "description": "在个人资产底座稳定后，增强项目空间：项目模板、项目级 Agent/Skill 权限、项目导入导出、从 cwd 推荐项目空间。",
+      "description": "在个人资产底座稳定后，增强项目空间：项目模板、项目级 Agent/Skill 权限、项目导入导出、从 cwd 推荐项目空间。近期只保留 personal/project 基础隔离。",
       "dependencies": ["feat-009", "feat-015", "feat-016"],
       "status": "planned",
       "acceptance_criteria": [
