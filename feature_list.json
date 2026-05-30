@@ -1,4 +1,18 @@
 {
+  "product_focus": {
+    "positioning": "Cortex 是有边界感的 AI 记忆中枢，不是聊天客户端，也不是普通笔记应用。",
+    "core_value": [
+      "身份级 Memory Space 隔离：个人、项目、团队三层边界",
+      "用户数据主权：本地优先、开放格式、可导出、可销毁",
+      "模型中立：通过 MCP/REST 给任意 AI 工具调用",
+      "长期记忆召回：L2 原始内容与向量化搜索是 MVP 核心"
+    ],
+    "priority_definition": {
+      "P0_core": "没有这些就不是 Cortex，只是普通记忆 demo",
+      "P1_differentiator": "强化差异化和可用性，让 Cortex 从可运行变成可依赖",
+      "P2_growth": "商业化、团队协作、生态和长期护城河"
+    }
+  },
   "features": [
     {
       "id": "feat-001",
@@ -63,6 +77,231 @@
       "dependencies": ["feat-004", "feat-006", "feat-007"],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。新增 tests/e2e/test_memory_lifecycle_comprehensive.py 与 test_memory_mcp_integration.py。验证：backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short → 64 passed；覆盖 REST memory 生命周期、MCP 工具连通、REST/MCP 跨组件一致性、空间隔离、缺失/非法 space 结构化错误。./init.sh 全绿。"
+    },
+    {
+      "id": "feat-009",
+      "name": "产品级 Memory Center 信息架构",
+      "priority": "P0_core",
+      "pillar": "终端用户产品形态",
+      "description": "把前端从 demo/聊天壳改为 Cortex Memory Center：左侧 Memory Spaces，中间 Memory Workspace，右侧 Space Inspector。核心任务是管理记忆、边界、召回和 MCP 接入。",
+      "dependencies": ["feat-005", "feat-006"],
+      "status": "in-progress",
+      "acceptance_criteria": [
+        "首屏不出现聊天客户端语义，如新对话、发送消息、聊天记录",
+        "左侧清晰展示 personal/project/team 占位及记忆数量",
+        "中间包含当前空间概览、沉淀记忆、最近沉淀、语义搜索",
+        "右侧包含边界策略、MCP 工具、存储策略和配置入口",
+        "所有写入/搜索文案必须显式表达当前空间边界"
+      ],
+      "evidence": "已按 UI Designer agent brief 初步重构为 Memory Center，并通过 frontend typecheck/lint/test 与 ./init.sh；仍需独立 Evaluator 对产品信息架构验收。"
+    },
+    {
+      "id": "feat-010",
+      "name": "Space 边界策略与 Inspector",
+      "priority": "P0_core",
+      "pillar": "身份级记忆隔离",
+      "description": "为空间增加可见的边界策略：默认隔离、MCP 必须携带 space、跨空间访问默认禁止。前端 Inspector 展示规则，后端/MCP 返回结构化边界错误。",
+      "dependencies": ["feat-002", "feat-004", "feat-009"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "每个空间显示类型、边界说明、存储策略和 MCP space 标识",
+        "所有 memory/search API 不允许跨 space 查询",
+        "MCP 缺失/非法/不存在 space 返回结构化错误和 hint",
+        "前端错误提示说明当前操作被哪个空间边界拦截",
+        "E2E 覆盖 personal 与 project 互不可见"
+      ]
+    },
+    {
+      "id": "feat-011",
+      "name": "沉淀记忆工作流完善",
+      "priority": "P0_core",
+      "pillar": "长期记忆写入",
+      "description": "把写入记忆从单个 textarea 升级为可靠工作流：内容、source、tags、confidence、metadata、写入目标空间、成功反馈、失败回滚提示。",
+      "dependencies": ["feat-003", "feat-009"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "写入表单明确显示目标 space",
+        "支持 tags/source/confidence 基础元数据",
+        "写入成功后显示已写入哪个 space，不进入其他空间",
+        "写入失败时保留用户输入并展示可操作错误",
+        "测试覆盖空内容、非法 metadata、成功写入、embedding 失败回滚"
+      ]
+    },
+    {
+      "id": "feat-012",
+      "name": "MCP 接入引导与健康检查",
+      "priority": "P0_core",
+      "pillar": "模型中立接入",
+      "description": "让终端用户能把 Cortex 接入 Codex/Claude/Claude Code/Trae：提供配置复制、工具列表、stdio server 健康检查、示例调用和常见错误提示。",
+      "dependencies": ["feat-004", "feat-009"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "前端展示 MCP 配置并支持复制",
+        "展示 cortex.list_spaces/add_memory/search/get_recent 的参数示例",
+        "提供本地 stdio server 可运行性检查",
+        "MCP 工具调用示例必须显式包含 space",
+        "文档或 UI 覆盖 Codex/Claude 客户端配置路径"
+      ]
+    },
+    {
+      "id": "feat-013",
+      "name": "本地优先数据主权：导入/导出/销毁",
+      "priority": "P0_core",
+      "pillar": "用户数据主权",
+      "description": "提供开放格式导出、单空间导出、全量导出、空间删除/销毁确认，确保用户能带走或删除自己的记忆资产。",
+      "dependencies": ["feat-003", "feat-007"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "支持按 space 导出 Markdown/JSON",
+        "支持全量导出所有 spaces 和 memories",
+        "删除 space 前显示会删除哪些记忆",
+        "导出内容包含 metadata、created_at、space 标识",
+        "测试覆盖导出格式和删除确认流程"
+      ]
+    },
+    {
+      "id": "feat-014",
+      "name": "Cortex Agent 本地客户端雏形",
+      "priority": "P0_core",
+      "pillar": "本地优先产品形态",
+      "description": "提供本地运行入口，让个人空间默认本地优先。至少包含启动脚本、状态页、数据库路径说明、MCP server 启动说明。",
+      "dependencies": ["feat-004", "feat-007", "feat-012"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "一条命令启动本地 API 与 MCP server",
+        "状态页显示 SQLite 路径和服务状态",
+        "个人空间默认本地存储",
+        "启动失败给出可操作错误",
+        "标准验证路径覆盖本地模式"
+      ]
+    },
+    {
+      "id": "feat-015",
+      "name": "Team Space 基础版",
+      "priority": "P1_differentiator",
+      "pillar": "三层空间架构",
+      "description": "实现团队空间基础模型和只读/读写权限占位，让产品符合 PRD 的个人/项目/团队三层空间架构。",
+      "dependencies": ["feat-010"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "SpaceType 支持 team",
+        "team space 与 personal/project 查询隔离",
+        "前端显示团队空间分区和权限状态",
+        "MCP space 格式支持 team:{name}",
+        "测试覆盖 team 与 personal/project 隔离"
+      ]
+    },
+    {
+      "id": "feat-016",
+      "name": "L3 对话记忆与 Agent 调用归档",
+      "priority": "P1_differentiator",
+      "pillar": "长期记忆层级",
+      "description": "在 L2 原始内容之外增加 L3 对话记忆：归档 Agent 调用、对话摘要、工具调用结果，并继续受 space 隔离约束。",
+      "dependencies": ["feat-003", "feat-010"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "新增 conversation/session 级记忆模型",
+        "对话归档必须绑定 space",
+        "支持按 space 查看对话摘要",
+        "MCP 可检索 L3 摘要但不能跨空间",
+        "E2E 覆盖 L2 与 L3 同空间召回"
+      ]
+    },
+    {
+      "id": "feat-017",
+      "name": "空间智能切换建议",
+      "priority": "P1_differentiator",
+      "pillar": "边界感体验",
+      "description": "根据当前目录、项目名、用户选择或上下文给出推荐 space，但默认不自动跨空间读取，用户必须确认。",
+      "dependencies": ["feat-010", "feat-012"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "根据 cwd/project name 推荐 project:{name}",
+        "无法判断时要求用户选择 space",
+        "推荐不等于授权，跨空间仍需显式确认",
+        "前端和 MCP 错误 hint 能提示候选 space",
+        "测试覆盖误选空间不会泄漏数据"
+      ]
+    },
+    {
+      "id": "feat-018",
+      "name": "记忆迁移工具",
+      "priority": "P1_differentiator",
+      "pillar": "反厂商锁定",
+      "description": "从 ChatGPT/Claude/Notion/Markdown 导入历史记忆，导入时要求用户选择目标 space，避免混沌记忆池。",
+      "dependencies": ["feat-013"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "支持 Markdown/JSON 导入",
+        "导入必须选择目标 space",
+        "导入前预览条目数量和 metadata",
+        "导入失败可回滚",
+        "测试覆盖导入到 personal/project 后互不污染"
+      ]
+    },
+    {
+      "id": "feat-019",
+      "name": "L4 事实提取早期版",
+      "priority": "P1_differentiator",
+      "pillar": "中期护城河",
+      "description": "从 L2/L3 内容中提取结构化事实、偏好、约定，带置信度和来源引用。先做人工确认流，不自动污染画像。",
+      "dependencies": ["feat-016"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "支持从 memory 生成候选事实",
+        "候选事实包含 source memory id 和 confidence",
+        "用户确认后才写入事实层",
+        "事实层按 space 隔离",
+        "测试覆盖低置信度事实不会自动生效"
+      ]
+    },
+    {
+      "id": "feat-020",
+      "name": "团队协作、审计与权限完整版",
+      "priority": "P2_growth",
+      "pillar": "团队/商业化",
+      "description": "扩展 Team Space：成员、角色、访问审计、共享知识、团队 MCP token，为 Team/Pro Plus 奠定基础。",
+      "dependencies": ["feat-015"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "team space 支持成员和角色",
+        "每次读取/写入有审计记录",
+        "团队 MCP 调用不读取个人空间",
+        "前端可查看访问审计",
+        "E2E 覆盖团队权限拒绝路径"
+      ]
+    },
+    {
+      "id": "feat-021",
+      "name": "空间模板市场雏形",
+      "priority": "P2_growth",
+      "pillar": "生态增长",
+      "description": "提供软件项目、咨询案件、研究课题等空间模板，帮助用户快速创建带边界说明和 metadata schema 的空间。",
+      "dependencies": ["feat-011", "feat-015"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "内置至少 3 个空间模板",
+        "模板包含默认边界说明和 metadata schema",
+        "创建空间时可选择模板",
+        "模板不改变空间隔离规则",
+        "前端测试覆盖模板创建空间"
+      ]
+    },
+    {
+      "id": "feat-022",
+      "name": "L5 用户画像与跨空间受控关联",
+      "priority": "P2_growth",
+      "pillar": "长期护城河",
+      "description": "在用户明确授权下，从事实层形成高层画像和受控跨空间引用。默认仍完全隔离，任何跨空间引用必须可解释、可撤销。",
+      "dependencies": ["feat-019", "feat-020"],
+      "status": "planned",
+      "acceptance_criteria": [
+        "画像条目必须有来源事实和来源 space",
+        "跨空间引用默认关闭",
+        "用户可按条撤销画像或引用",
+        "MCP 返回结果说明是否使用画像",
+        "测试覆盖未授权时不会跨空间引用"
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 # 当前状态
 
 最后更新：2026-05-30
-当前 Milestone：feat-003 → feat-008 验证完成
+当前 Milestone：feat-003 → feat-008 验证完成；PRD 功能清单已重排
 
 ## 已完成
 
@@ -25,5 +25,7 @@
 
 ## 当前风险
 
-- 无 blocking 风险。所有验收标准全部满足。
-- 代码尚未提交 git commit，建议尽快提交。
+- 已完成的 feat-001 至 feat-008 无 blocking 风险。所有既有验收标准全部满足。
+- 新增 PRD roadmap：feat-009 至 feat-022，其中 P0_core 是下一阶段重点。
+- 当前最高优先级：feat-009 产品级 Memory Center 信息架构，需要独立 Evaluator 按新验收标准确认。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次 roadmap 修改产生，仍未处理。

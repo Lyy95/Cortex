@@ -311,3 +311,27 @@
 **说明**:
 - 本次只修改 agents 编排代码和进度记录。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
+
+## 2026-05-30: PRD 功能清单重排
+
+**操作**: 根据 `docs/PRD/Cortex-产品定位文档-v2.md` 重新梳理 `feature_list.json`，明确 Cortex 的核心重点功能。
+
+**产品判断**:
+- Cortex 的核心不是聊天 UI，而是有边界感的 AI 记忆中枢。
+- P0 必须围绕 Memory Space 隔离、长期记忆写入、MCP 接入、本地优先和数据主权。
+- P1 才是 L3/L4、智能切换、迁移工具等差异化增强。
+- P2 是团队协作、模板市场、用户画像等商业化和长期护城河。
+
+**完成范围**:
+- 新增 `product_focus`，写明定位、核心价值、优先级定义。
+- 保留 feat-001 至 feat-008 的历史完成状态和证据。
+- 新增 feat-009 至 feat-022，按 `P0_core` / `P1_differentiator` / `P2_growth` 标注优先级。
+- 为新增功能补充 pillar、依赖、状态和可验收标准。
+
+**验证结果**:
+- `node -e "JSON.parse(...)"` ✅：`feature_list.json OK`
+- 本轮开始前已运行 `./init.sh` ✅：backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次只修改 `feature_list.json`、`progress.md` 和 `artifacts/status.md`。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
