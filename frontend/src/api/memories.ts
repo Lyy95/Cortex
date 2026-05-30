@@ -22,6 +22,11 @@ export interface MemorySearchResult {
   created_at: string;
 }
 
+export interface CreateMemoryInput {
+  content: string;
+  metadata?: string;
+}
+
 const API_BASE = "/api/v1";
 
 async function parseResponse<T>(response: Response): Promise<T> {
@@ -44,6 +49,23 @@ export async function listMemories(
 ): Promise<MemoryListResponse> {
   const response = await fetch(`${API_BASE}/spaces/${spaceId}/memories`);
   return parseResponse<MemoryListResponse>(response);
+}
+
+export async function createMemory(
+  spaceId: string,
+  input: CreateMemoryInput,
+): Promise<Memory> {
+  const response = await fetch(`${API_BASE}/spaces/${spaceId}/memories`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      content: input.content,
+      metadata: input.metadata?.trim() || null,
+    }),
+  });
+  return parseResponse<Memory>(response);
 }
 
 export async function searchMemories(

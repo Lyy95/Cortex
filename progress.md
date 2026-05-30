@@ -192,3 +192,28 @@
 
 **剩余风险**:
 - 无 blocking 风险。代码尚未提交 git commit，建议在确认工作树范围后提交。
+
+## 2026-05-30: Cortex 首屏工作台补强
+
+**操作**: 根据用户反馈，将前端从工程验收式空间管理页改为真正的 Cortex 工作台首屏。
+
+**完成范围**:
+- 首屏标题调整为 `AI 记忆工作台`
+- 左侧分区展示个人空间与项目空间
+- 支持创建个人空间和项目空间
+- 中央提供当前空间记忆写入入口，调用真实 `POST /api/v1/spaces/{space_id}/memories`
+- 中央展示当前空间最近记忆
+- 右侧提供语义搜索入口，展示 similarity 与 metadata
+- 右侧提供 MCP 接入配置和 4 个工具名
+- 新增 `frontend/src/api/memories.ts#createMemory`
+- 扩展 `frontend/src/api/spaces.ts#createSpace`
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 9 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 未再写入任何 demo 数据；工作台展示真实本地 SQLite 数据。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 的变更不是本次工作台修改产生，本次未处理。

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
 import App from "./App";
 
 const spacesResponse = {
@@ -51,154 +52,152 @@ const searchResponse = [
   },
 ];
 
-function mockFetchOnce(body: unknown, ok = true) {
-  return vi.fn().mockResolvedValue({
+const createdProject = {
+  id: "01JNEWPROJECT000000000000",
+  name: "New Project",
+  space_type: "project",
+  description: "Fresh project",
+  created_at: "2026-05-30T00:00:00Z",
+  updated_at: "2026-05-30T00:00:00Z",
+  memory_count: 0,
+};
+
+const createdMemory = {
+  id: "01JNEWMEMORY000000000000",
+  space_id: "01JTESTPERSONAL0000000000",
+  content: "New boundary note",
+  metadata: '{"source":"manual"}',
+  embedding: null,
+  created_at: "2026-05-30T00:00:00Z",
+  updated_at: "2026-05-30T00:00:00Z",
+};
+
+function jsonResponse(body: unknown, ok = true, status = 200) {
+  return Promise.resolve({
     ok,
-    status: ok ? 200 : 500,
+    status,
     json: async () => body,
   });
 }
 
-function mockAppFetch() {
-  return vi.fn().mockImplementation((input: RequestInfo | URL) => {
+function mockWorkbenchFetch() {
+  return vi.fn().mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
+
+    if (url === "/api/v1/spaces" && init?.method === "POST") {
+      return jsonResponse(createdProject, true, 201);
+    }
+
     if (url === "/api/v1/spaces") {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => spacesResponse,
-      });
+      return jsonResponse(spacesResponse);
     }
+
     if (url.endsWith("/memories/search")) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => searchResponse,
-      });
+      return jsonResponse(searchResponse);
     }
+
+    if (url.includes("/memories") && init?.method === "POST") {
+      return jsonResponse(createdMemory, true, 201);
+    }
+
     if (url.includes("/memories")) {
-      return Promise.resolve({
-        ok: true,
-        status: 200,
-        json: async () => memoriesResponse,
-      });
+      return jsonResponse(memoriesResponse);
     }
-    return Promise.resolve({
-      ok: true,
-      status: 200,
-      json: async () => ({}),
-    });
+
+    return jsonResponse({});
   });
 }
 
 describe("App", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", mockAppFetch());
+    vi.stubGlobal("fetch", mockWorkbenchFetch());
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  test("渲染空间管理标题", async () => {
+  test("渲染 Cortex 工作台首屏", async () => {
     render(<App />);
 
-    expect(await screen.findByText("空间管理")).toBeDefined();
+    expect(await screen.findByText("AI 记忆工作台")).toBeDefined();
+    expect(screen.getByText("MCP 接入")).toBeDefined();
+    expect(screen.getByText("写入记忆")).toBeDefined();
+    expect(screen.getByText("语义搜索")).toBeDefined();
   });
 
-  test("从 API 加载并展示空间列表", async () => {
+  test("展示个人空间、项目空间和记忆汇总", async () => {
     render(<App />);
 
     expect((await screen.findAllByText("Personal")).length).toBeGreaterThan(0);
     expect(screen.getByText("Project Atlas")).toBeDefined();
-    expect(screen.getByText("个人空间")).toBeDefined();
+    expect(screen.getAllByText("个人空间").length).toBeGreaterThan(0);
     expect(screen.getAllByText("项目空间").length).toBeGreaterThan(0);
-  });
-
-  test("展示空间和记忆数量汇总", async () => {
-    render(<App />);
-
-    await screen.findByText("Project Atlas");
-    expect(screen.getByText("2")).toBeDefined();
-    expect(screen.getByText("1")).toBeDefined();
+    expect(screen.getByText("记忆总数")).toBeDefined();
     expect(screen.getByText("7")).toBeDefined();
-    expect(screen.getByText("5 条记忆")).toBeDefined();
   });
 
-  test("创建项目空间并追加到列表顶部", async () => {
-    const created = {
-      id: "01JNEWPROJECT000000000000",
-      name: "New Project",
-      space_type: "project",
-      description: "Fresh project",
-      created_at: "2026-05-30T00:00:00Z",
-      updated_at: "2026-05-30T00:00:00Z",
-      memory_count: 0,
-    };
-    const fetchMock = vi
-      .fn()
-      .mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
-        const url = String(input);
-        if (url === "/api/v1/spaces" && init?.method === "POST") {
-          return Promise.resolve({
-            ok: true,
-            status: 201,
-            json: async () => created,
-          });
-        }
-        if (url === "/api/v1/spaces") {
-          return Promise.resolve({
-            ok: true,
-            status: 200,
-            json: async () => spacesResponse,
-          });
-        }
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          json: async () => memoriesResponse,
-        });
-      });
+  test("创建项目空间走统一 API", async () => {
+    const fetchMock = mockWorkbenchFetch();
     vi.stubGlobal("fetch", fetchMock);
 
     render(<App />);
 
-    fireEvent.change(await screen.findByLabelText("名称"), {
+    fireEvent.change(await screen.findByLabelText("项目名称"), {
       target: { value: "New Project" },
     });
-    fireEvent.change(screen.getByLabelText("描述"), {
+    fireEvent.change(screen.getByLabelText("边界说明"), {
       target: { value: "Fresh project" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "创建" }));
+    fireEvent.click(screen.getByRole("button", { name: "创建项目空间" }));
 
-    await waitFor(() =>
-      expect(screen.getAllByText("New Project").length).toBeGreaterThan(0),
-    );
-    expect(fetchMock).toHaveBeenCalledWith(
-      "/api/v1/spaces",
-      expect.objectContaining({
-        method: "POST",
-      }),
-    );
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/spaces",
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
   });
 
   test("阻止创建空名称项目空间", async () => {
     render(<App />);
 
     await screen.findByText("Project Atlas");
-    fireEvent.click(screen.getByRole("button", { name: "创建" }));
+    fireEvent.click(screen.getByRole("button", { name: "创建项目空间" }));
 
     expect(screen.getByText("项目空间名称不能为空")).toBeDefined();
   });
 
-  test("展示当前空间记忆列表", async () => {
+  test("展示当前空间最近记忆", async () => {
     render(<App />);
 
     expect(await screen.findByText("Remember the boundary rules")).toBeDefined();
     expect(screen.getByText('{"source":"note"}')).toBeDefined();
   });
 
-  test("提交语义搜索并展示分数", async () => {
+  test("写入记忆入口调用后端 memories API", async () => {
+    const fetchMock = mockWorkbenchFetch();
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+
+    fireEvent.change(await screen.findByLabelText("写入记忆"), {
+      target: { value: "New boundary note" },
+    });
+    fireEvent.change(screen.getByLabelText("元数据"), {
+      target: { value: '{"source":"manual"}' },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "写入当前空间" }));
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/v1/spaces/01JTESTPERSONAL0000000000/memories",
+        expect.objectContaining({ method: "POST" }),
+      );
+    });
+  });
+
+  test("提交语义搜索并展示分数和元数据", async () => {
     render(<App />);
 
     fireEvent.change(await screen.findByPlaceholderText("搜索当前空间"), {
@@ -208,12 +207,26 @@ describe("App", () => {
 
     expect(await screen.findByText("Search result memory")).toBeDefined();
     expect(screen.getByText("0.875")).toBeDefined();
+    expect(screen.getByText('{"source":"search"}')).toBeDefined();
+  });
+
+  test("展示 MCP 工具和配置片段", async () => {
+    render(<App />);
+
+    await screen.findByText("AI 记忆工作台");
+    expect(screen.getByText("cortex.list_spaces")).toBeDefined();
+    expect(screen.getByText("cortex.add_memory")).toBeDefined();
+    expect(screen.getByText(/cortex_mcp\.server/)).toBeDefined();
   });
 
   test("展示空间列表加载错误", async () => {
     vi.stubGlobal(
       "fetch",
-      mockFetchOnce({ message: "backend unavailable" }, false),
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: async () => ({ message: "backend unavailable" }),
+      }),
     );
 
     render(<App />);

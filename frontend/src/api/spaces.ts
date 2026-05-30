@@ -15,8 +15,9 @@ export interface SpaceListResponse {
   total: number;
 }
 
-export interface CreateProjectSpaceInput {
+export interface CreateSpaceInput {
   name: string;
+  space_type: SpaceType;
   description?: string;
 }
 
@@ -42,8 +43,8 @@ export async function listSpaces(): Promise<SpaceListResponse> {
   return parseResponse<SpaceListResponse>(response);
 }
 
-export async function createProjectSpace(
-  input: CreateProjectSpaceInput,
+export async function createSpace(
+  input: CreateSpaceInput,
 ): Promise<Space> {
   const response = await fetch(`${API_BASE}/spaces`, {
     method: "POST",
@@ -52,10 +53,16 @@ export async function createProjectSpace(
     },
     body: JSON.stringify({
       name: input.name,
-      space_type: "project",
+      space_type: input.space_type,
       description: input.description?.trim() || null,
     }),
   });
 
   return parseResponse<Space>(response);
+}
+
+export async function createProjectSpace(
+  input: Omit<CreateSpaceInput, "space_type">,
+): Promise<Space> {
+  return createSpace({ ...input, space_type: "project" });
 }
