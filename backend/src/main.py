@@ -8,7 +8,14 @@ from fastapi.responses import JSONResponse
 
 from api.v1 import v1_router
 from core.config import settings
-from core.exceptions import CortexError, DuplicateSpaceError, InvalidSpaceError, SpaceNotFoundError
+from core.exceptions import (
+    CortexError,
+    DuplicateSpaceError,
+    EmbeddingError,
+    InvalidSpaceError,
+    MemoryNotFoundError,
+    SpaceNotFoundError,
+)
 from storage.database import create_tables
 
 
@@ -51,6 +58,22 @@ async def duplicate_space_handler(request: Request, exc: DuplicateSpaceError) ->
 async def invalid_space_handler(request: Request, exc: InvalidSpaceError) -> JSONResponse:
     return JSONResponse(
         status_code=422,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(MemoryNotFoundError)
+async def memory_not_found_handler(request: Request, exc: MemoryNotFoundError) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(EmbeddingError)
+async def embedding_error_handler(request: Request, exc: EmbeddingError) -> JSONResponse:
+    return JSONResponse(
+        status_code=502,
         content={"error": exc.code, "message": exc.message, "details": exc.details},
     )
 

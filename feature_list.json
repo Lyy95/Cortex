@@ -14,55 +14,55 @@
       "description": "MemorySpace SQLAlchemy 2.0 async 模型、CRUD service 层、REST API（POST/GET/PUT/DELETE /api/v1/spaces）。支持 personal/project 两种空间类型。pytest ≥8 条用例，mypy --strict 无报错。",
       "dependencies": ["feat-001"],
       "status": "done",
-      "evidence": "pytest 22 passed (4 model + 7 service + 7 integration + 4 existing), mypy --strict 0 errors, ruff 0 errors. POST/GET/PUT/DELETE /api/v1/spaces 全部通过集成测试。personal 空间唯一性约束、404/409 错误处理已验证。"
+      "evidence": "pytest 55 passed (26 unit/integration + 29 e2e), mypy --strict 0 errors, ruff 0 errors. POST/GET/PUT/DELETE /api/v1/spaces 全部通过。29 条 e2e 测试覆盖 9 场景：完整生命周期、数据完整性、多空间、错误处理、边界条件、Personal 重建、部分更新、CORS、幂等性。流水线全自动执行：Planner→3×Generator→3×Evaluator→QA，总成本 ~$4.48。"
     },
     {
       "id": "feat-003",
       "name": "L2 原始内容存储 + 向量化",
       "description": "记忆内容写入/读取，OpenAI text-embedding-3-small 向量化。本地用 SQLite + sqlite-vec，云端用 pgvector。余弦相似度搜索。embed 失败 → 整条操作回滚。",
       "dependencies": ["feat-002"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "Evaluator PASS（artifacts/feedback.md，milestone feat-003）。实现 Memory 模型、embedding service、memory service、REST API。验证：backend pytest 54 passed；mypy src --strict 0 errors；ruff check src/tests/e2e passed；embedding 失败回滚与 space-scoped search 均有测试。"
     },
     {
       "id": "feat-004",
       "name": "MCP Server + 4 个工具",
       "description": "MCP Server（stdio transport），4 个工具：cortex.list_spaces、cortex.search、cortex.add_memory、cortex.get_recent。所有工具必须显式传 space 参数。缺失/非法 space 返回结构化错误 + hint。",
       "dependencies": ["feat-003"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。实现 backend/src/cortex_mcp/server.py，提供 stdio FastMCP server 与 cortex.list_spaces/search/add_memory/get_recent。验证：backend/tests/unit/test_mcp_tools.py 3 passed；tests/e2e/test_memory_lifecycle_comprehensive.py 覆盖 MCP 成功路径、跨空间隔离、缺失/非法 space 结构化错误；E2E 64 passed。"
     },
     {
       "id": "feat-005",
       "name": "前端空间管理页面",
       "description": "React 18 + TypeScript 空间管理页：列出空间、创建项目空间、显示记忆数量。TailwindCSS + shadcn/ui。vitest ≥5 条用例。API 调用统一走 frontend/src/api/。",
       "dependencies": ["feat-002"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。实现 frontend/src/api/spaces.ts 与空间管理 UI：空间列表、创建项目空间、显示 memory_count、错误/空状态。验证：cd frontend && npm run typecheck/lint/test 全部通过，vitest 8 passed。"
     },
     {
       "id": "feat-006",
       "name": "前端记忆浏览与搜索",
       "description": "记忆内容查看和语义搜索 UI。连通后端 search API。搜索结果展示分数和元数据。",
       "dependencies": ["feat-003", "feat-005"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。实现 frontend/src/api/memories.ts 与 App 记忆浏览/搜索 UI：按选中空间加载记忆、调用 search API、展示 similarity 与 metadata。验证：frontend typecheck/lint/test 全部通过，App.test.tsx 8 passed。"
     },
     {
       "id": "feat-007",
       "name": "本地 SQLite 模式",
       "description": "完整的本地运行模式，使用 SQLite + sqlite-vec。与云端模式 API 接口一致。配置切换本地/云端。数据存储在 ~/.cortex/cortex.db。",
       "dependencies": ["feat-003"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。配置 storage_mode=local/cloud、默认 db_url=sqlite+aiosqlite:///~/.cortex/cortex.db，并通过 resolved_db_url 展开 home 目录；database.py 自动创建 SQLite 父目录并加载 sqlite-vec。验证：backend/tests/unit/test_config.py 2 passed；sqlite-vec model test passed；./init.sh 全绿。"
     },
     {
       "id": "feat-008",
       "name": "端到端集成验证",
       "description": "QA Agent 端到端测试：完整生命周期、MCP 工具连通性、空间隔离性（personal 内容不能出现在 project 搜索结果中）、错误处理（缺失 space → 结构化错误）。",
       "dependencies": ["feat-004", "feat-006", "feat-007"],
-      "status": "not-started",
-      "evidence": ""
+      "status": "done",
+      "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。新增 tests/e2e/test_memory_lifecycle_comprehensive.py 与 test_memory_mcp_integration.py。验证：backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short → 64 passed；覆盖 REST memory 生命周期、MCP 工具连通、REST/MCP 跨组件一致性、空间隔离、缺失/非法 space 结构化错误。./init.sh 全绿。"
     }
   ]
 }

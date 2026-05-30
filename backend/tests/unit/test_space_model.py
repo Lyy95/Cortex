@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 
 from models.space import MemorySpace, _generate_ulid
 
-
 ULID_PATTERN = re.compile(r"^[0-9A-Z]{26}$")
 
 

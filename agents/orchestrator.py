@@ -75,7 +75,7 @@ def _parse_plan_milestones() -> list[dict[str, Any]]:
     current: dict[str, Any] | None = None
 
     for line in plan_text.splitlines():
-        ms_match = re.match(r"^##\s+(M\d+)\s*[—–-]\s*(.+)", line)
+        ms_match = re.match(r"^##\s+(M\d+)\s*[—–\-：:]\s*(.+)", line)
         if ms_match:
             if current:
                 milestones.append(current)
@@ -87,7 +87,7 @@ def _parse_plan_milestones() -> list[dict[str, Any]]:
             }
         if current:
             current["raw_section"] += line + "\n"
-            gen_match = re.match(r"^[-*]\s*负责\s*Generator\s*[：:]\s*(.+)", line)
+            gen_match = re.match(r"^(?:[-*]\s*)?负责\s*Generator\s*[：:]\s*(.+)", line)
             if gen_match:
                 gen_label = gen_match.group(1).strip()
                 current["generator"] = GENERATOR_MAP.get(gen_label, gen_label)
@@ -111,7 +111,7 @@ def _parse_qa_verdict() -> str:
     """从 artifacts/qa-report.md 提取 QA VERDICT。"""
     text = _read_text(PROJECT_ROOT / "artifacts" / "qa-report.md")
     for line in text.splitlines():
-        m = re.match(r"^QA\s+VERDICT:\s*(PASS|FAIL)", line, re.IGNORECASE)
+        m = re.match(r"^(?:\*\*)?QA\s+VERDICT:\s*\*?\*?(PASS|FAIL)", line, re.IGNORECASE)
         if m:
             return m.group(1).upper()
     return "UNKNOWN"

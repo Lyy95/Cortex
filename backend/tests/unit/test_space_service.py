@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from api.v1.schemas import SpaceCreate, SpaceUpdate
-from core.exceptions import DuplicateSpaceError, InvalidSpaceError, SpaceNotFoundError
+from core.exceptions import DuplicateSpaceError, SpaceNotFoundError
 from models.base import Base
 from services.space_service import (
     create_space,
