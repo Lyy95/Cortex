@@ -258,3 +258,30 @@
 **说明**:
 - 只修改 `frontend/src/App.tsx` 和 `progress.md`。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 的变更仍不是本次工作产生，本次未处理。
+
+## 2026-05-30: UI Designer Agent 方案重构
+
+**操作**: 使用 `~/agency-agents/design/design-ui-designer.md` 对当前 UI 方向做设计审视，并按其 brief 重构首屏。
+
+**设计结论**:
+- Cortex 不是 AI chat wrapper，中间不应是聊天对话流。
+- 首屏应是 `Memory Center`：Spaces / Memory Workspace / Space Inspector。
+- 视觉可借鉴现代客户端，但信息架构必须服务于空间隔离、长期记忆写入、语义召回、MCP 接入。
+
+**完成范围**:
+- 左侧从聊天/项目列表改为 `Memory Spaces` 导航：个人空间、项目空间、记忆总览、项目空间创建。
+- 中间改为 `Cortex Memory Center`：当前 Memory Space 概览、沉淀记忆、最近沉淀、语义搜索。
+- 右侧新增 `Space Inspector`：边界策略、MCP 工具、MCP 配置、推荐工作流。
+- 去掉底部聊天 composer 语义，将写入入口提升为明确的 `沉淀记忆` 面板。
+- 更新测试断言以适配新信息架构中的重复导航/标题文案。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 9 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+- 已打开本地页面：`http://127.0.0.1:5173/`
+
+**说明**:
+- 本次修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`progress.md`。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。

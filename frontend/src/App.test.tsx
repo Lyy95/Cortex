@@ -121,9 +121,9 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText("AI 记忆工作台")).toBeDefined();
-    expect(screen.getByText("MCP 接入")).toBeDefined();
+    expect(screen.getAllByText("MCP 接入").length).toBeGreaterThan(0);
     expect(screen.getByText("写入记忆")).toBeDefined();
-    expect(screen.getByText("语义搜索")).toBeDefined();
+    expect(screen.getAllByText("语义搜索").length).toBeGreaterThan(0);
   });
 
   test("展示个人空间、项目空间和记忆汇总", async () => {
@@ -133,8 +133,8 @@ describe("App", () => {
     expect(screen.getByText("Project Atlas")).toBeDefined();
     expect(screen.getAllByText("个人空间").length).toBeGreaterThan(0);
     expect(screen.getAllByText("项目空间").length).toBeGreaterThan(0);
-    expect(screen.getByText("记忆")).toBeDefined();
-    expect(screen.getByText("7")).toBeDefined();
+    expect(screen.getAllByText("记忆").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("7").length).toBeGreaterThan(0);
   });
 
   test("创建项目空间走统一 API", async () => {
