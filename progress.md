@@ -285,3 +285,29 @@
 **说明**:
 - 本次修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`progress.md`。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。
+
+## 2026-05-30: 接入 agency-agents UI Designer
+
+**操作**: 将 `~/agency-agents/design/design-ui-designer.md` 正式接入本项目 `python -m agents` CLI。
+
+**完成范围**:
+- 新增 `ui-designer` agent 配置，模型/effort 纳入统一 `MODEL_MAP` / `EFFORT_MAP`
+- `ui-designer` 角色文件指向 `design/design-ui-designer.md`
+- 输出边界限定为 `artifacts/ui-design-brief.md`
+- 禁止写 `backend/`、`frontend/src/`、`tests/`
+- 为 `ui-designer` 增加专用 prompt：读取 PRD、plan、feedback、当前 UI，只输出设计 brief
+- PRD 文件发现兼容旧 `PRD/` 和当前 `docs/PRD/`
+
+**验证结果**:
+- `backend/.venv/bin/python -m agents --list` ✅ 显示 `ui-designer`
+- `backend/.venv/bin/python -m agents --agent ui-designer --dry-run feat-005` ✅ 成功加载 `design-ui-designer.md`
+- `backend/.venv/bin/python -m py_compile agents/config.py agents/roles.py agents/runner.py` ✅
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**用法**:
+- `backend/.venv/bin/python -m agents --agent ui-designer feat-005`
+- 预期输出：`artifacts/ui-design-brief.md`
+
+**说明**:
+- 本次只修改 agents 编排代码和进度记录。
+- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次工作产生，本次未处理。

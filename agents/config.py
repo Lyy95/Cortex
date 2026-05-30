@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 # ------------------------------------------------------------------
 MODEL_MAP: dict[str, str] = {
     "planner": "claude-sonnet-4-20250514",
+    "ui-designer": "claude-sonnet-4-20250514",
     "backend-generator": "claude-sonnet-4-20250514",
     "frontend-generator": "claude-sonnet-4-20250514",
     "mcp-generator": "claude-sonnet-4-20250514",
@@ -27,6 +28,7 @@ MODEL_MAP: dict[str, str] = {
 # ------------------------------------------------------------------
 EFFORT_MAP: dict[str, str] = {
     "planner": "high",
+    "ui-designer": "high",
     "backend-generator": "high",
     "frontend-generator": "high",
     "mcp-generator": "high",
@@ -72,6 +74,18 @@ PLANNER = AgentConfig(
     writable_paths=["artifacts/plan.md"],
     forbidden_paths=["backend/", "frontend/", "tests/"],
     max_turns=20,
+)
+
+UI_DESIGNER = AgentConfig(
+    name="ui-designer",
+    description="UI Designer: 产出 Cortex 产品 UI 设计系统、信息架构和可执行界面 brief",
+    role_files=["design/design-ui-designer.md"],
+    writable_paths=["artifacts/ui-design-brief.md"],
+    forbidden_paths=["backend/", "frontend/src/", "tests/"],
+    verify_commands=[
+        "test -s artifacts/ui-design-brief.md",
+    ],
+    max_turns=25,
 )
 
 BACKEND_GENERATOR = AgentConfig(
@@ -145,6 +159,7 @@ QA_AGENT = AgentConfig(
 
 AGENTS: dict[str, AgentConfig] = {
     "planner": PLANNER,
+    "ui-designer": UI_DESIGNER,
     "backend-generator": BACKEND_GENERATOR,
     "frontend-generator": FRONTEND_GENERATOR,
     "mcp-generator": MCP_GENERATOR,

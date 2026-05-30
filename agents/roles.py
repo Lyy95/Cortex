@@ -50,6 +50,12 @@ def _read_feedback() -> str:
     return _read_file(PROJECT_ROOT / "artifacts" / "feedback.md")
 
 
+def _list_prd_files() -> str:
+    prd_dirs = [PROJECT_ROOT / "PRD", PROJECT_ROOT / "docs" / "PRD"]
+    files = [path for prd_dir in prd_dirs if prd_dir.exists() for path in prd_dir.glob("*.md")]
+    return "\n".join(f"- {f.relative_to(PROJECT_ROOT)}" for f in files) or "（无 PRD 文件）"
+
+
 # ------------------------------------------------------------------
 # Layer 3: 任务指令构造
 # ------------------------------------------------------------------
@@ -58,9 +64,7 @@ def _build_planner_instructions(feature_id: str) -> str:
     feat = _read_feature(feature_id)
     feat_desc = f"- ID: {feat['id']}\n- 名称: {feat['name']}\n- 描述: {feat['description']}" if feat else feature_id
 
-    prd_path = PROJECT_ROOT / "PRD"
-    prd_files = list(prd_path.glob("*.md")) if prd_path.exists() else []
-    prd_list = "\n".join(f"- {f.name}" for f in prd_files) or "（无 PRD 文件）"
+    prd_list = _list_prd_files()
 
     return f"""你是 Planner。把以下功能拆解为结构化的开发计划，写入 artifacts/plan.md。
 
@@ -85,6 +89,49 @@ def _build_planner_instructions(feature_id: str) -> str:
 - acceptance_criteria 必须具体，禁止写"代码质量好"这种无法验证的描述
 - 直接引用 PRD 原文需求，不自行添加 PRD 之外的功能
 - 你只能写 artifacts/plan.md，不要碰任何源代码
+"""
+
+
+def _build_ui_designer_instructions(feature_id: str) -> str:
+    feat = _read_feature(feature_id)
+    feat_desc = f"- ID: {feat['id']}\n- 名称: {feat['name']}\n- 描述: {feat['description']}" if feat else feature_id
+    prd_list = _list_prd_files()
+
+    return f"""你是 UI Designer。请为 Cortex 产出产品级 UI 设计 brief，写入 artifacts/ui-design-brief.md。
+
+【本期功能 / 目标】
+{feat_desc}
+
+【参考产品文档】
+{prd_list}
+
+【必须先阅读】
+- AGENTS.md
+- feature_list.json
+- artifacts/plan.md
+- artifacts/feedback.md（如果存在）
+- 上方列出的 PRD 文档
+- frontend/src/App.tsx（只读，用于理解当前 UI，不要修改）
+
+【输出文件】
+你只能写入 artifacts/ui-design-brief.md。
+不要修改 backend/、frontend/src/、tests/ 或其他生产代码。
+
+【brief 必须包含】
+- 产品定位判断：Cortex 为什么不是聊天客户端，而是 AI 记忆中枢
+- 信息架构：Spaces / Memory Workspace / Space Inspector
+- 视觉系统：颜色、字体层级、spacing、radius、状态色、深浅模式原则
+- 核心组件：空间导航、空间概览、沉淀记忆、语义搜索、最近沉淀、MCP 接入、边界策略
+- 关键文案：避免聊天语义，突出记忆写入、空间隔离、MCP 召回
+- 交互状态：未选择空间、空空间、写入中/成功/失败、搜索中/空结果、MCP 未配置、错误提示
+- React/Tailwind 落地建议：组件层级、布局栅格、可访问性注意点
+- 设计 QA checklist：实现后如何人工验收
+
+【约束】
+- WCAG AA minimum
+- UI 要像现代桌面客户端，但不能把中间区域设计成对话框
+- 不新增 PRD 之外的产品能力，只能设计当前前端已有能力和合理占位
+- 完成后说："UI Designer brief 完成，等待 Frontend Generator 实现"
 """
 
 
@@ -207,6 +254,8 @@ def build_prompt(
 
     if cfg.name == "planner":
         layer3 = _build_planner_instructions(feature_id)
+    elif cfg.name == "ui-designer":
+        layer3 = _build_ui_designer_instructions(feature_id)
     elif cfg.name == "evaluator":
         layer3 = _build_evaluator_instructions(feature_id, milestone)
     elif cfg.name == "qa":
