@@ -133,7 +133,7 @@ describe("App", () => {
     expect(screen.getByText("Project Atlas")).toBeDefined();
     expect(screen.getAllByText("个人空间").length).toBeGreaterThan(0);
     expect(screen.getAllByText("项目空间").length).toBeGreaterThan(0);
-    expect(screen.getByText("记忆总数")).toBeDefined();
+    expect(screen.getByText("记忆")).toBeDefined();
     expect(screen.getByText("7")).toBeDefined();
   });
 
