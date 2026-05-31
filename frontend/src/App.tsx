@@ -10,7 +10,7 @@ import {
 import { Space, listSpaces } from "@/api/spaces";
 import { MemoryWorkspace } from "@/components/memory";
 import { McpPanel, AgentsPanel, SkillsPanel, HarnessPanel } from "@/components/assets";
-import { TopBar, LeftSidebar, RightInspector } from "@/components/layout";
+import { TopBar, LeftSidebar } from "@/components/layout";
 import type { AssetType } from "@/components/layout";
 
 type LoadState = "idle" | "loading" | "ready" | "error";
@@ -219,7 +219,7 @@ function App() {
 
   return (
     <div className="h-screen overflow-hidden bg-slate-100 text-slate-950">
-      <div className="grid h-full grid-cols-1 grid-rows-[44px_minmax(0,1fr)] overflow-hidden rounded-[10px] border border-slate-300 bg-white shadow-sm lg:grid-cols-[220px_minmax(0,1fr)_300px] 2xl:grid-cols-[260px_minmax(0,1fr)_340px]">
+      <div className="grid h-full grid-cols-1 grid-rows-[44px_minmax(0,1fr)] overflow-hidden rounded-[10px] border border-slate-300 bg-white shadow-sm lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[260px_minmax(0,1fr)]">
         <TopBar
           activeSpaceName={selectedSpace?.name ?? null}
           activeSpaceType={selectedSpace?.space_type ?? null}
@@ -241,11 +241,6 @@ function App() {
         <section className="col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col lg:col-start-2">
           {renderMainPanel()}
         </section>
-
-        <RightInspector
-          activeSpace={selectedSpace}
-          className="hidden lg:col-start-3 lg:row-start-2 lg:flex"
-        />
       </div>
     </div>
   );

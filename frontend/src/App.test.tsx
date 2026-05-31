@@ -249,6 +249,8 @@ describe("App", () => {
     render(<App />);
 
     await screen.findByText("Cortex");
+    fireEvent.click(screen.getByText("MCP"));
+
     expect(screen.getByText("cortex.list_spaces")).toBeDefined();
     expect(screen.getByText("cortex.add_memory")).toBeDefined();
     expect(screen.getByText(/cortex_mcp\.server/)).toBeDefined();
@@ -320,16 +322,11 @@ describe("App", () => {
     expect(screen.getByText("沉淀记忆")).toBeDefined();
   });
 
-  test("右侧边界面板展示当前 space 和边界信息", async () => {
+  test("全局右侧边界面板不再常驻展示", async () => {
     render(<App />);
 
     await screen.findByText("Cortex");
 
-    // Right inspector shows boundary labels
-    expect(screen.getByText("个人数据边界")).toBeDefined();
-    expect(screen.getByText("当前空间")).toBeDefined();
-    expect(screen.getByText("边界策略")).toBeDefined();
-    expect(screen.getByText("MCP 工具")).toBeDefined();
-    expect(screen.getByText("MCP 配置")).toBeDefined();
+    expect(screen.queryByText("个人数据边界")).toBeNull();
   });
 });

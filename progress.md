@@ -503,3 +503,22 @@
 **说明**:
 - 本次修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/components/layout/LeftSidebar.tsx`、`feature_list.json`、`artifacts/status.md`、`progress.md`。
 - feat-015 仍保持 `in-progress`，等待独立 Evaluator 判定。
+
+## 2026-05-31: 移除全局右侧边界面板
+
+**操作**: 根据浏览器评论，直接移除右侧常驻的 `个人数据边界` 面板，避免和 Agent 详情页重复。
+
+**完成范围**:
+- `App.tsx` 移除 `RightInspector` import 和渲染。
+- 主布局从三栏改为左侧导航 + 主内容两栏。
+- MCP 工具测试改为进入 MCP 页面后检查工具和配置。
+- 新增测试断言全局右侧边界面板不再常驻展示。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次只修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`progress.md`。
