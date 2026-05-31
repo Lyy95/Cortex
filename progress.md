@@ -610,3 +610,14 @@
 **说明**:
 - 本次修改 `frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/api/agents.ts`、`frontend/src/App.test.tsx`、`backend/src/api/v1/agents.py`、`backend/src/api/v1/schemas.py`、`backend/src/services/agent_service.py`、`feature_list.json`、`artifacts/feedback.md`、`artifacts/status.md`、`progress.md`。
 - 当前浏览器里如仍显示旧页面，主要原因可能是 5173/8000 仍由旧 dev server 进程提供，需要重启前后端服务。
+
+## 2026-05-31: 补充 Agent 模块需求规格文档
+
+**操作**: 将对话中形成的《Cortex Agent 模块需求与数据模型规格》补充为项目内独立规格文档。
+
+**完成范围**:
+- 新增 `docs/specs/Cortex-Agent模块需求与数据模型规格.md`。
+- 文档包含 Summary、业务场景与用户故事、功能清单、数据模型、API、验收标准和 Assumptions。
+
+**验证结果**:
+- `rg "Cortex Agent 模块需求与数据模型规格|AgentMemoryCandidate" docs/specs` ✅ 可检索到新文档。
