@@ -401,6 +401,27 @@
         "未来实现时必须保证 team space 永不读取 personal space",
         "未来实现时必须有成员、角色、审计和团队导出能力"
       ]
+    },
+    {
+      "id": "feat-023",
+      "name": "Agent 工作流编排画布",
+      "priority": "P1_differentiator",
+      "pillar": "个人 Agent 工作流",
+      "description": "在 Agent 资产和场景组合之上，提供可视化拖拉拽编排能力。用户可以为开发、研究、市场营销、写作等不同场景配置不同 Agent 工作流程，定义顺序、交接物、输入输出、目标 space 和候选记忆策略。v1 只做可视化编排和执行计划，不在 Cortex 内实现完整 Agent runtime。",
+      "dependencies": [
+        "feat-015"
+      ],
+      "status": "planned",
+      "acceptance_criteria": [
+        "Agent 模块存在工作流/画布入口，用户可按场景查看或新建 workflow",
+        "用户可以从 Agent 资产库拖拽 Agent 到工作流，并通过拖拽调整线性顺序",
+        "每个工作流节点可配置典型输入、预期输出、交接物、读取 space、写入 space 和候选记忆策略",
+        "工作流保存后绑定到 AgentScenario，不替代现有 AgentScenario，而是作为场景的可视化编排层",
+        "MVP 支持线性流程，不做条件分支、并行 DAG、定时触发或完整自动执行 runtime",
+        "工作流可以生成可读的执行计划，说明每一步由哪个 Agent、绑定哪个 code agent、产出什么、是否生成候选记忆",
+        "所有节点默认只读取当前 space，跨空间读取默认关闭，写入长期记忆必须用户确认",
+        "未来外部执行结果可以继续归档为 AgentRun，并和工作流节点关联"
+      ]
     }
   ]
 }

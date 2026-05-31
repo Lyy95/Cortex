@@ -638,3 +638,18 @@
 - `cd frontend && npm run lint` ✅
 - `cd frontend && npm run test` ✅ 12 passed
 - `./init.sh` ✅ backend 65 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test 12 passed
+
+## 2026-05-31: 新增 Agent 工作流编排画布需求
+
+**操作**: 根据用户提出的“拖拉拽工作流编排，可以设置不同场景下的不同 agent 工作流程”，将该需求加入 roadmap 和 Agent 规格文档。
+
+**完成范围**:
+- `feature_list.json` 新增 `feat-023 Agent 工作流编排画布`。
+- 该能力定位为 `P1_differentiator`，依赖 `feat-015`。
+- 明确与现有 `AgentScenario` 不重复：`AgentScenario` 是业务场景，`AgentWorkflow` 是场景下的可视化编排层。
+- MVP 边界明确为线性拖拽编排 + 执行计划，不做条件分支、并行 DAG、定时触发或完整自动执行 runtime。
+- `docs/specs/Cortex-Agent模块需求与数据模型规格.md` 补充 AgentWorkflow、AgentWorkflowNode、AgentWorkflowEdge 数据模型和 API 建议。
+
+**验证结果**:
+- `backend/.venv/bin/python -m json.tool feature_list.json` ✅
+- `rg "Agent 工作流编排画布|AgentWorkflow" feature_list.json docs/specs` ✅
