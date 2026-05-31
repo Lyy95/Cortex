@@ -157,6 +157,9 @@ describe("App", () => {
 
     render(<App />);
 
+    await screen.findByText("Project Atlas");
+    fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
+
     fireEvent.change(await screen.findByLabelText("项目名称"), {
       target: { value: "New Project" },
     });
@@ -177,9 +180,23 @@ describe("App", () => {
     render(<App />);
 
     await screen.findByText("Project Atlas");
+    fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
     fireEvent.click(screen.getByRole("button", { name: "创建项目空间" }));
 
     expect(screen.getByText("项目空间名称不能为空")).toBeDefined();
+  });
+
+  test("创建项目空间表单默认不常驻侧边栏", async () => {
+    render(<App />);
+
+    await screen.findByText("Project Atlas");
+
+    expect(screen.queryByLabelText("项目名称")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
+
+    expect(await screen.findByRole("dialog")).toBeDefined();
+    expect(screen.getByLabelText("项目名称")).toBeDefined();
   });
 
   test("展示当前空间最近记忆", async () => {

@@ -71,6 +71,7 @@ export function LeftSidebar({
   const [projectDescription, setProjectDescription] = useState("");
   const [isCreatingProject, setIsCreatingProject] = useState(false);
   const [isCreatingPersonal, setIsCreatingPersonal] = useState(false);
+  const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
 
   const personalSpace = useMemo(
     () => spaces.find((s) => s.space_type === "personal") ?? null,
@@ -115,6 +116,7 @@ export function LeftSidebar({
       await onRefreshSpaces(created.id);
       setProjectName("");
       setProjectDescription("");
+      setIsProjectDialogOpen(false);
     } catch (err) {
       onError(err instanceof Error ? err.message : "项目空间创建失败");
     } finally {
@@ -155,7 +157,17 @@ export function LeftSidebar({
         </div>
 
         {/* Project Spaces */}
-        <div className="mb-2 text-xs text-slate-400">项目空间</div>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="text-xs text-slate-400">项目空间</span>
+          <button
+            aria-label="新增项目空间"
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-slate-200 bg-white text-sm text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+            onClick={() => setIsProjectDialogOpen(true)}
+            type="button"
+          >
+            +
+          </button>
+        </div>
         {projectSpaces.length === 0 ? (
           <div className="mb-4 rounded-md border border-dashed border-slate-300 px-3 py-4 text-center text-xs text-slate-500">
             暂无项目空间
@@ -203,35 +215,70 @@ export function LeftSidebar({
         </nav>
       </div>
 
-      {/* Create project form */}
-      <form className="border-t border-slate-200 p-3" onSubmit={handleCreateProject}>
-        <label className="grid gap-1 text-xs text-slate-500">
-          项目名称
-          <input
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
-            maxLength={255}
-            onChange={(e) => setProjectName(e.target.value)}
-            placeholder="例如 Cortex"
-            value={projectName}
-          />
-        </label>
-        <label className="mt-2 grid gap-1 text-xs text-slate-500">
-          边界说明
-          <textarea
-            className="min-h-14 resize-y rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
-            onChange={(e) => setProjectDescription(e.target.value)}
-            placeholder="这个空间保存什么，不保存什么"
-            value={projectDescription}
-          />
-        </label>
-        <button
-          className="mt-2 w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white disabled:bg-slate-300"
-          disabled={isCreatingProject}
-          type="submit"
-        >
-          {isCreatingProject ? "创建中" : "创建项目空间"}
-        </button>
-      </form>
+      {isProjectDialogOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 px-4">
+          <form
+            aria-modal="true"
+            className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+            onSubmit={handleCreateProject}
+            role="dialog"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900">创建项目空间</h2>
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  项目空间用于隔离项目记忆，不会读取 personal 记忆。
+                </p>
+              </div>
+              <button
+                aria-label="关闭创建项目空间"
+                className="rounded-md px-2 py-1 text-sm text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                onClick={() => setIsProjectDialogOpen(false)}
+                type="button"
+              >
+                ×
+              </button>
+            </div>
+
+            <label className="mt-4 grid gap-1 text-xs text-slate-500">
+              项目名称
+              <input
+                className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
+                maxLength={255}
+                onChange={(e) => setProjectName(e.target.value)}
+                placeholder="例如 Cortex"
+                value={projectName}
+              />
+            </label>
+            <label className="mt-3 grid gap-1 text-xs text-slate-500">
+              边界说明
+              <textarea
+                className="min-h-20 resize-y rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500"
+                onChange={(e) => setProjectDescription(e.target.value)}
+                placeholder="这个空间保存什么，不保存什么"
+                value={projectDescription}
+              />
+            </label>
+
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                className="rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                onClick={() => setIsProjectDialogOpen(false)}
+                type="button"
+              >
+                取消
+              </button>
+              <button
+                className="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-slate-300"
+                disabled={isCreatingProject}
+                type="submit"
+              >
+                {isCreatingProject ? "创建中" : "创建项目空间"}
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
     </aside>
   );
 }

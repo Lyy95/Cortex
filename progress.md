@@ -416,3 +416,23 @@
 - 不涉及后端业务代码。
 - 浏览器自动化视觉检查尝试因本机 Chrome 状态读取超时未完成；已通过前端测试和 `./init.sh` 验证。
 - 等待独立 Evaluator 按 feat-009 的 6 条验收标准判定。当前 Generator 不自宣 PASS。
+
+## 2026-05-31: 根据浏览器评论调整项目空间创建入口
+
+**操作**: 处理浏览器评论：创建项目空间表单不应常驻左侧底部，应放到“项目空间”标题右侧的 `+` 动作中，点击后弹出创建空间弹窗。
+
+**完成范围**:
+- `LeftSidebar` 中移除底部常驻创建项目空间表单。
+- 在“项目空间”标题右侧新增 `+` 按钮，`aria-label="新增项目空间"`。
+- 点击 `+` 后弹出创建项目空间 dialog，包含项目名称、边界说明、取消、创建项目空间。
+- 创建成功后关闭 dialog，并刷新空间列表。
+- 更新前端测试：创建项目空间前需点击 `+`，并新增“表单默认不常驻侧边栏”测试。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次只修改 `frontend/src/components/layout/LeftSidebar.tsx`、`frontend/src/App.test.tsx` 和 `progress.md`。
