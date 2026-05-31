@@ -436,3 +436,25 @@
 
 **说明**:
 - 本次只修改 `frontend/src/components/layout/LeftSidebar.tsx`、`frontend/src/App.test.tsx` 和 `progress.md`。
+
+## 2026-05-31: Agents 面板改为 code agent 资产卡片
+
+**操作**: 处理用户反馈：Agents 右侧不要继续用说明/空状态展示，改成卡片形式展示 agent 形象，并明确每个 agent 被哪个 code agent 调用、从哪里调用、可以执行到哪里。
+
+**完成范围**:
+- `AgentsPanel` 从空状态改为 agent 资产卡片网格。
+- 新增 Claude Code、Codex、Kimi Code 三类 code agent 绑定状态展示。
+- 展示本机 `agency-agents` 的 Planner、UI Designer、Frontend Generator、Backend Generator、Evaluator、QA Agent，以及当前 Codex Session。
+- 每张卡片展示 avatar initials、用途、状态、角色文件、被哪里调用、可执行范围、可读空间、可写边界、允许 MCP 工具、最近运行和长期记忆写入策略。
+- 明确标注 v1 只展示资产、调用来源和执行边界，不直接运行 Agent runtime。
+- 扩展前端测试，覆盖 Agents 卡片中的 code agent 绑定、调用命令、执行范围、space、MCP 工具和写入确认策略。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次只修改 `frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/App.test.tsx`、`feature_list.json`、`artifacts/status.md` 和 `progress.md`。
+- 这是 feat-015 的前端轻量实现证据，但尚未由独立 Evaluator 判定 PASS。

@@ -279,6 +279,15 @@ describe("App", () => {
     // Click Agents
     fireEvent.click(screen.getByText("Agents"));
     expect(screen.getByText("Agent 资产")).toBeDefined();
+    expect(screen.getAllByText("Claude Code").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Codex").length).toBeGreaterThan(0);
+    expect(screen.getByText("Kimi Code")).toBeDefined();
+    expect(screen.getByText("Frontend Generator")).toBeDefined();
+    expect(screen.getByText("python -m agents --agent frontend-generator feat-009")).toBeDefined();
+    expect(screen.getAllByText("frontend/src/").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("personal").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("cortex.search").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("长期记忆写入需用户确认").length).toBeGreaterThan(0);
 
     // Click Skills
     fireEvent.click(screen.getByText("Skills"));
