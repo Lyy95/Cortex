@@ -193,6 +193,15 @@ def _build_evaluator_instructions(feature_id: str, milestone: dict[str, Any] | N
 - ID: {milestone.get('milestone_id', '?')}
 - 验收标准: {json.dumps(milestone.get('acceptance_criteria', []), ensure_ascii=False, indent=2)}
 """
+    else:
+        feat = _read_feature(feature_id)
+        if feat:
+            ms_info = f"""【当前 Feature】
+- ID: {feat.get('id', feature_id)}
+- 名称: {feat.get('name', '')}
+- 描述: {feat.get('description', '')}
+- 验收标准: {json.dumps(feat.get('acceptance_criteria', []), ensure_ascii=False, indent=2)}
+"""
 
     return f"""你是 Evaluator。独立验证 Generator 的产出。
 

@@ -5,12 +5,19 @@ import {
   AgentAsset,
   AgentMemoryCandidate,
   AgentScenario,
+  AgentWorkflow,
+  AgentWorkflowNodeInput,
+  AgentWorkflowPlan,
   createAgentScenario,
+  createAgentWorkflow,
   getAgent,
   listAgentMemoryCandidates,
   listAgentScenarios,
+  listAgentWorkflows,
   listAgents,
+  planAgentWorkflow,
   syncLocalAgents,
+  updateAgentWorkflow,
 } from "@/api/agents";
 import { Badge, ErrorAlert } from "@/components/shared";
 
@@ -111,6 +118,19 @@ function TagList({ items, variant = "default" }: { items: string[]; variant?: "d
 
 function scenarioAgentIds(scenario: AgentScenario | null) {
   return new Set(scenario?.steps.map((step) => step.agent_id) ?? []);
+}
+
+function moveItem<T>(items: T[], fromIndex: number, toIndex: number) {
+  const next = [...items];
+  const [item] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, item);
+  return next;
+}
+
+function workflowNodeIds(workflow: AgentWorkflow | null) {
+  return [...(workflow?.nodes ?? [])]
+    .sort((a, b) => a.node_order - b.node_order)
+    .map((node) => node.agent_id);
 }
 
 function ScenarioCard({
@@ -374,18 +394,42 @@ export function AgentsPanel() {
   const [selectedScenarioId, setSelectedScenarioId] = useState("all");
   const [selectedAgent, setSelectedAgent] = useState<AgentAsset | null>(null);
   const [customAgentIds, setCustomAgentIds] = useState<string[]>([]);
+  const [workflows, setWorkflows] = useState<AgentWorkflow[]>([]);
+  const [selectedWorkflowId, setSelectedWorkflowId] = useState<string | null>(null);
+  const [workflowAgentIds, setWorkflowAgentIds] = useState<string[]>([]);
+  const [workflowPlan, setWorkflowPlan] = useState<AgentWorkflowPlan | null>(null);
+  const [draggedWorkflowAgentId, setDraggedWorkflowAgentId] = useState<string | null>(null);
   const [candidatesByRun, setCandidatesByRun] = useState<Record<string, AgentMemoryCandidate[]>>({});
   const [error, setError] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSavingScenario, setIsSavingScenario] = useState(false);
+  const [isWorkflowLoading, setIsWorkflowLoading] = useState(false);
+  const [isWorkflowSaving, setIsWorkflowSaving] = useState(false);
+  const [isWorkflowPlanning, setIsWorkflowPlanning] = useState(false);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [isCustomComposerOpen, setIsCustomComposerOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   const selectedScenario = useMemo(
     () => scenarios.find((scenario) => scenario.id === selectedScenarioId) ?? null,
     [scenarios, selectedScenarioId],
+  );
+  const agentById = useMemo(
+    () => new Map(agents.map((agent) => [agent.id, agent])),
+    [agents],
+  );
+  const selectedWorkflow = useMemo(
+    () => workflows.find((workflow) => workflow.id === selectedWorkflowId) ?? workflows[0] ?? null,
+    [selectedWorkflowId, workflows],
+  );
+  const workflowAgents = useMemo(
+    () =>
+      workflowAgentIds
+        .map((agentId) => agentById.get(agentId))
+        .filter((agent): agent is AgentAsset => Boolean(agent)),
+    [agentById, workflowAgentIds],
   );
 
   const codeAgents = useMemo(
@@ -485,6 +529,61 @@ export function AgentsPanel() {
     selectedScenarioId,
     sourceFilter,
   ]);
+  const workflowPaletteAgents = useMemo(
+    () => visibleAgents.filter((agent) => !workflowAgentIds.includes(agent.id)),
+    [visibleAgents, workflowAgentIds],
+  );
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadWorkflows() {
+      setWorkflowPlan(null);
+      if (selectedScenarioId === "custom-draft") {
+        setWorkflows([]);
+        setSelectedWorkflowId(null);
+        setWorkflowAgentIds(customAgentIds);
+        return;
+      }
+      if (!selectedScenario || agents.length === 0) {
+        setWorkflows([]);
+        setSelectedWorkflowId(null);
+        setWorkflowAgentIds([]);
+        return;
+      }
+
+      setIsWorkflowLoading(true);
+      try {
+        const response = await listAgentWorkflows(selectedScenario.id);
+        if (ignore) return;
+
+        const firstWorkflow = response.items[0] ?? null;
+        const fallbackAgentIds = [...selectedScenario.steps]
+          .sort((a, b) => a.step_order - b.step_order)
+          .map((step) => step.agent_id);
+        const nextAgentIds = workflowNodeIds(firstWorkflow).filter((agentId) =>
+          agentById.has(agentId),
+        );
+
+        setWorkflows(response.items);
+        setSelectedWorkflowId(firstWorkflow?.id ?? null);
+        setWorkflowAgentIds(nextAgentIds.length > 0 ? nextAgentIds : fallbackAgentIds);
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : "Agent 工作流加载失败");
+        }
+      } finally {
+        if (!ignore) {
+          setIsWorkflowLoading(false);
+        }
+      }
+    }
+
+    void loadWorkflows();
+    return () => {
+      ignore = true;
+    };
+  }, [agentById, agents.length, customAgentIds, selectedScenario, selectedScenarioId]);
 
   function toggleCustomAgent(agentId: string) {
     setCustomAgentIds((current) =>
@@ -529,6 +628,139 @@ export function AgentsPanel() {
       setError(err instanceof Error ? err.message : "自定义组合保存失败");
     } finally {
       setIsSavingScenario(false);
+    }
+  }
+
+  function buildWorkflowNodes(agentIds: string[]): AgentWorkflowNodeInput[] {
+    return agentIds.map((agentId, index) => {
+      const agent = agentById.get(agentId);
+      const outputContract = agent?.output_types.slice(0, 2).join(" / ") || "工作产物";
+      const permission = agent?.permission_policy;
+
+      return {
+        agent_id: agentId,
+        node_order: index + 1,
+        x: 80 + index * 220,
+        y: 120,
+        input_contract:
+          index === 0
+            ? "接收用户输入、当前 Memory Space 与场景默认资料"
+            : "接收上一步交接物与必要证据",
+        output_contract: outputContract,
+        readable_space_policy:
+          permission?.readable_space_policy ?? "默认只读取当前 Memory Space",
+        writable_space_policy:
+          permission?.writable_space_policy ?? "只生成候选记忆，确认后写入目标空间",
+        memory_candidate_policy:
+          "可复用结论进入候选记忆，用户确认后写入当前场景指定的 Memory Space",
+        config: {
+          value_prop: agent?.value_prop ?? "",
+          bound_code_agent: agent?.bound_code_agent ?? "",
+        },
+      };
+    });
+  }
+
+  function handleAddWorkflowAgent(agentId: string) {
+    setWorkflowAgentIds((current) =>
+      current.includes(agentId) ? current : [...current, agentId],
+    );
+    setWorkflowPlan(null);
+  }
+
+  function handleRemoveWorkflowAgent(agentId: string) {
+    setWorkflowAgentIds((current) => current.filter((id) => id !== agentId));
+    setWorkflowPlan(null);
+  }
+
+  function handleMoveWorkflowAgent(agentId: string, direction: -1 | 1) {
+    setWorkflowAgentIds((current) => {
+      const currentIndex = current.indexOf(agentId);
+      const nextIndex = currentIndex + direction;
+      if (currentIndex < 0 || nextIndex < 0 || nextIndex >= current.length) {
+        return current;
+      }
+      return moveItem(current, currentIndex, nextIndex);
+    });
+    setWorkflowPlan(null);
+  }
+
+  function handleDropWorkflowAgent(targetAgentId: string) {
+    if (!draggedWorkflowAgentId || draggedWorkflowAgentId === targetAgentId) return;
+    setWorkflowAgentIds((current) => {
+      const fromIndex = current.indexOf(draggedWorkflowAgentId);
+      const toIndex = current.indexOf(targetAgentId);
+      if (fromIndex < 0 || toIndex < 0) return current;
+      return moveItem(current, fromIndex, toIndex);
+    });
+    setDraggedWorkflowAgentId(null);
+    setWorkflowPlan(null);
+  }
+
+  async function saveWorkflowDraft(): Promise<AgentWorkflow | null> {
+    if (selectedScenarioId === "custom-draft") {
+      setError("请先保存自定义组合，再编排可持久化的工作流");
+      return null;
+    }
+    if (!selectedScenario) {
+      setError("请先选择一个场景");
+      return null;
+    }
+    if (workflowAgentIds.length === 0) {
+      setError("工作流至少需要一个 Agent");
+      return null;
+    }
+
+    setIsWorkflowSaving(true);
+    setError(null);
+    try {
+      const nodes = buildWorkflowNodes(workflowAgentIds);
+      const commonInput = {
+        name: selectedWorkflow?.name ?? `${selectedScenario.name}工作流`,
+        description:
+          selectedWorkflow?.description ??
+          "按场景组织的个人 Agent 工作流程，可调整顺序、交接物和记忆写入策略。",
+        layout_mode: "canvas" as const,
+        status: "draft",
+        memory_write_policy: selectedScenario.memory_write_policy,
+        nodes,
+      };
+      const saved = selectedWorkflow
+        ? await updateAgentWorkflow(selectedWorkflow.id, commonInput)
+        : await createAgentWorkflow({
+            scenario_id: selectedScenario.id,
+            is_default: false,
+            ...commonInput,
+          });
+      const response = await listAgentWorkflows(selectedScenario.id);
+      setWorkflows(response.items);
+      setSelectedWorkflowId(saved.id);
+      setWorkflowAgentIds(workflowNodeIds(saved));
+      return saved;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Agent 工作流保存失败");
+      return null;
+    } finally {
+      setIsWorkflowSaving(false);
+    }
+  }
+
+  async function handleSaveWorkflow() {
+    await saveWorkflowDraft();
+  }
+
+  async function handlePlanWorkflow() {
+    setIsWorkflowPlanning(true);
+    setWorkflowPlan(null);
+    try {
+      const saved = await saveWorkflowDraft();
+      if (!saved) return;
+      const plan = await planAgentWorkflow(saved.id);
+      setWorkflowPlan(plan);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Agent 工作流执行计划生成失败");
+    } finally {
+      setIsWorkflowPlanning(false);
     }
   }
 
@@ -608,8 +840,8 @@ export function AgentsPanel() {
           </div>
 
           <div className="mt-6 rounded-md border border-slate-200 bg-white p-3">
-            <div className="grid gap-2 xl:grid-cols-[minmax(220px,420px)_1fr] xl:items-center">
-              <label className="min-w-0">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <label className="min-w-0 flex-1">
                 <span className="sr-only">搜索 Agent</span>
                 <input
                   className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-100"
@@ -618,52 +850,83 @@ export function AgentsPanel() {
                   value={query}
                 />
               </label>
-              <div className="flex flex-wrap gap-2 xl:justify-end">
-                <select
-                  aria-label="筛选 code agent"
-                  className="h-10 min-w-32 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
-                  onChange={(event) => setCodeAgentFilter(event.target.value)}
-                  value={codeAgentFilter}
-                >
-                  {codeAgents.map((item) => (
-                    <option key={item} value={item}>
-                      {filterOptionLabel("tool", item)}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="筛选来源"
-                  className="h-10 min-w-32 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
-                  onChange={(event) => setSourceFilter(event.target.value)}
-                  value={sourceFilter}
-                >
-                  {sourceTypes.map((item) => (
-                    <option key={item} value={item}>
-                      {filterOptionLabel("source", item)}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  aria-label="筛选输出"
-                  className="h-10 min-w-32 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
-                  onChange={(event) => setOutputFilter(event.target.value)}
-                  value={outputFilter}
-                >
-                  {outputTypes.map((item) => (
-                    <option key={item} value={item}>
-                      {filterOptionLabel("output", item)}
-                    </option>
-                  ))}
-                </select>
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <button
-                  className="h-10 min-w-28 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:flex-none"
-                  onClick={() => setSelectedScenarioId("all")}
+                  className="h-10 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  onClick={() => setIsFilterOpen((current) => !current)}
                   type="button"
                 >
-                  清除场景
+                  {isFilterOpen ? "收起筛选" : "筛选条件"}
+                </button>
+                <button
+                  className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  onClick={() => {
+                    setQuery("");
+                    setCodeAgentFilter("全部");
+                    setSourceFilter("全部");
+                    setOutputFilter("全部");
+                    setSelectedScenarioId("all");
+                  }}
+                  type="button"
+                >
+                  清除筛选
                 </button>
               </div>
             </div>
+
+            {isFilterOpen ? (
+              <div className="mt-3 grid gap-2 md:grid-cols-3">
+                <label className="grid gap-1 text-xs font-medium text-slate-500">
+                  执行工具
+                  <select
+                    aria-label="筛选 code agent"
+                    className="h-10 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                    onChange={(event) => setCodeAgentFilter(event.target.value)}
+                    value={codeAgentFilter}
+                  >
+                    {codeAgents.map((item) => (
+                      <option key={item} value={item}>
+                        {filterOptionLabel("tool", item)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs font-medium text-slate-500">
+                  来源
+                  <select
+                    aria-label="筛选来源"
+                    className="h-10 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                    onChange={(event) => setSourceFilter(event.target.value)}
+                    value={sourceFilter}
+                  >
+                    {sourceTypes.map((item) => (
+                      <option key={item} value={item}>
+                        {filterOptionLabel("source", item)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-xs font-medium text-slate-500">
+                  输出类型
+                  <select
+                    aria-label="筛选输出"
+                    className="h-10 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                    onChange={(event) => setOutputFilter(event.target.value)}
+                    value={outputFilter}
+                  >
+                    {outputTypes.map((item) => (
+                      <option key={item} value={item}>
+                        {filterOptionLabel("output", item)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <div className="mt-2 text-xs text-slate-400">
+                当前场景：{selectedScenario?.name ?? "全部场景"} · {visibleAgents.length} 个 Agent
+              </div>
+            )}
 
             <div className="mt-4 rounded-md bg-slate-50 p-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -718,6 +981,218 @@ export function AgentsPanel() {
               ) : null}
             </div>
           </div>
+
+          <section className="mt-6 rounded-md border border-slate-200 bg-white p-4">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold text-slate-950">场景工作流</div>
+                <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500">
+                  为当前场景组合 Agent 顺序、交接物和记忆写入策略。v1 先管理流程和执行计划，不在 Cortex 内直接运行外部 code agent。
+                </p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Badge variant="cyan">{selectedScenario?.name ?? "未选择场景"}</Badge>
+                  <Badge variant="default">{workflowAgents.length} 个步骤</Badge>
+                  <Badge variant="default">{selectedWorkflow?.layout_mode ?? "canvas"}</Badge>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                {workflows.length > 1 ? (
+                  <select
+                    aria-label="选择工作流"
+                    className="h-10 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                    onChange={(event) => {
+                      const nextWorkflow =
+                        workflows.find((workflow) => workflow.id === event.target.value) ?? null;
+                      setSelectedWorkflowId(nextWorkflow?.id ?? null);
+                      setWorkflowAgentIds(workflowNodeIds(nextWorkflow));
+                      setWorkflowPlan(null);
+                    }}
+                    value={selectedWorkflow?.id ?? ""}
+                  >
+                    {workflows.map((workflow) => (
+                      <option key={workflow.id} value={workflow.id}>
+                        {workflow.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
+                <button
+                  className="h-10 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:text-slate-300"
+                  disabled={isWorkflowLoading || isWorkflowSaving || workflowAgentIds.length === 0}
+                  onClick={handleSaveWorkflow}
+                  type="button"
+                >
+                  {isWorkflowSaving ? "保存中" : "保存工作流"}
+                </button>
+                <button
+                  className="h-10 rounded-md bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-800 disabled:bg-slate-300"
+                  disabled={
+                    isWorkflowLoading ||
+                    isWorkflowSaving ||
+                    isWorkflowPlanning ||
+                    workflowAgentIds.length === 0
+                  }
+                  onClick={handlePlanWorkflow}
+                  type="button"
+                >
+                  {isWorkflowPlanning ? "生成中" : "生成执行计划"}
+                </button>
+              </div>
+            </div>
+
+            {selectedScenarioId === "custom-draft" ? (
+              <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                当前是临时自定义组合。保存组合后，工作流顺序、交接物和记忆策略才会持久化。
+              </div>
+            ) : null}
+
+            <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(220px,300px)_minmax(0,1fr)]">
+              <aside className="rounded-md bg-slate-50 p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-sm font-medium text-slate-900">可加入 Agent</div>
+                  <span className="text-xs text-slate-400">{workflowPaletteAgents.length}</span>
+                </div>
+                <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1">
+                  {workflowPaletteAgents.length === 0 ? (
+                    <div className="rounded-md border border-dashed border-slate-200 px-3 py-6 text-center text-xs text-slate-400">
+                      当前筛选下没有可加入的 Agent
+                    </div>
+                  ) : (
+                    workflowPaletteAgents.map((agent) => (
+                      <button
+                        className="flex w-full items-center gap-2 rounded-md border border-slate-200 bg-white px-2 py-2 text-left hover:border-cyan-200 hover:bg-cyan-50"
+                        key={agent.id}
+                        onClick={() => handleAddWorkflowAgent(agent.id)}
+                        type="button"
+                      >
+                        <AgentIcon agent={agent} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-slate-900">
+                            {agent.name}
+                          </span>
+                          <span className="block truncate text-xs text-slate-500">
+                            {agent.bound_code_agent}
+                          </span>
+                        </span>
+                        <span className="text-lg leading-none text-cyan-700">+</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              </aside>
+
+              <div className="min-w-0">
+                <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+                  {isWorkflowLoading ? (
+                    <div className="rounded-md border border-dashed border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-400">
+                      正在加载场景工作流...
+                    </div>
+                  ) : null}
+
+                  {!isWorkflowLoading && workflowAgents.length === 0 ? (
+                    <div className="rounded-md border border-dashed border-slate-200 bg-white px-4 py-12 text-center text-sm text-slate-400">
+                      从左侧加入 Agent，形成你的个人工作流。
+                    </div>
+                  ) : null}
+
+                  {!isWorkflowLoading && workflowAgents.length > 0 ? (
+                    <ol className="space-y-2">
+                      {workflowAgents.map((agent, index) => (
+                        <li
+                          className="group flex min-w-0 flex-col gap-3 rounded-md border border-slate-200 bg-white p-3 shadow-sm transition hover:border-cyan-200 sm:flex-row sm:items-center"
+                          draggable
+                          key={agent.id}
+                          onDragEnd={() => setDraggedWorkflowAgentId(null)}
+                          onDragOver={(event) => event.preventDefault()}
+                          onDragStart={() => setDraggedWorkflowAgentId(agent.id)}
+                          onDrop={() => handleDropWorkflowAgent(agent.id)}
+                        >
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white">
+                              {index + 1}
+                            </div>
+                            <AgentIcon agent={agent} />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <div className="truncate text-sm font-semibold text-slate-950">
+                                  {agent.name}
+                                </div>
+                                <Badge variant={agent.bound_code_agent === "Codex" ? "cyan" : "emerald"}>
+                                  {agent.bound_code_agent}
+                                </Badge>
+                              </div>
+                              <div className="mt-1 line-clamp-1 text-xs text-slate-500">
+                                {agent.value_prop}
+                              </div>
+                              <div className="mt-2 flex flex-wrap gap-1.5">
+                                {agent.output_types.slice(0, 2).map((item) => (
+                                  <span
+                                    className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-500"
+                                    key={item}
+                                  >
+                                    {item}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 gap-1 self-end sm:self-center">
+                            <button
+                              aria-label={`上移 ${agent.name}`}
+                              className="h-8 w-8 rounded-md border border-slate-200 text-sm text-slate-500 hover:bg-slate-50 disabled:text-slate-200"
+                              disabled={index === 0}
+                              onClick={() => handleMoveWorkflowAgent(agent.id, -1)}
+                              type="button"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              aria-label={`下移 ${agent.name}`}
+                              className="h-8 w-8 rounded-md border border-slate-200 text-sm text-slate-500 hover:bg-slate-50 disabled:text-slate-200"
+                              disabled={index === workflowAgents.length - 1}
+                              onClick={() => handleMoveWorkflowAgent(agent.id, 1)}
+                              type="button"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              className="h-8 rounded-md border border-slate-200 px-2 text-xs text-slate-500 hover:bg-slate-50"
+                              onClick={() => handleRemoveWorkflowAgent(agent.id)}
+                              type="button"
+                            >
+                              移除
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                </div>
+
+                {workflowPlan ? (
+                  <div className="mt-3 rounded-md border border-cyan-100 bg-cyan-50 p-3">
+                    <div className="text-sm font-medium text-cyan-950">执行计划</div>
+                    <p className="mt-1 text-sm leading-6 text-cyan-800">{workflowPlan.summary}</p>
+                    <div className="mt-3 space-y-2">
+                      {workflowPlan.steps.map((step) => (
+                        <div
+                          className="rounded-md bg-white px-3 py-2 text-sm text-slate-700"
+                          key={`${step.agent_id}-${step.step_order}`}
+                        >
+                          <div className="font-medium text-slate-950">
+                            {step.step_order}. {step.agent_name} · {step.bound_code_agent}
+                          </div>
+                          <div className="mt-1 text-xs leading-5 text-slate-500">
+                            输入：{step.input_contract}；输出：{step.output_contract}；交接：{step.handoff_contract}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </section>
 
           <div className="mt-8 space-y-10">
             {isLoading ? (

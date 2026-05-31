@@ -13,6 +13,7 @@ from core.exceptions import (
     AgentNotFoundError,
     AgentRunNotFoundError,
     AgentScenarioNotFoundError,
+    AgentWorkflowNotFoundError,
     CortexError,
     DuplicateSpaceError,
     EmbeddingError,
@@ -85,6 +86,16 @@ async def agent_not_found_handler(request: Request, exc: AgentNotFoundError) -> 
 @app.exception_handler(AgentScenarioNotFoundError)
 async def agent_scenario_not_found_handler(
     request: Request, exc: AgentScenarioNotFoundError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(AgentWorkflowNotFoundError)
+async def agent_workflow_not_found_handler(
+    request: Request, exc: AgentWorkflowNotFoundError
 ) -> JSONResponse:
     return JSONResponse(
         status_code=404,

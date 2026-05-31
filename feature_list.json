@@ -411,7 +411,7 @@
       "dependencies": [
         "feat-015"
       ],
-      "status": "planned",
+      "status": "done",
       "acceptance_criteria": [
         "Agent 模块存在工作流/画布入口，用户可按场景查看或新建 workflow",
         "用户可以从 Agent 资产库拖拽 Agent 到工作流，并通过拖拽调整线性顺序",
@@ -421,7 +421,8 @@
         "工作流可以生成可读的执行计划，说明每一步由哪个 Agent、绑定哪个 code agent、产出什么、是否生成候选记忆",
         "所有节点默认只读取当前 space，跨空间读取默认关闭，写入长期记忆必须用户确认",
         "未来外部执行结果可以继续归档为 AgentRun，并和工作流节点关联"
-      ]
+      ],
+      "evidence": "Evaluator PASS（artifacts/feedback.md，milestone feat-023）。后端新增 AgentWorkflow/AgentWorkflowNode/AgentWorkflowEdge 数据模型、CRUD+plan API；前端 Agents 面板集成工作流画布：场景入口、Agent palette 拖拽添加、拖拽/按钮重新排序、节点输入/输出/交接/space/记忆策略配置、执行计划生成与展示。验证：backend pytest 70 passed；mypy 0 errors；ruff all passed；frontend typecheck/lint/test 12 passed。"
     }
   ]
 }

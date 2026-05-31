@@ -86,6 +86,104 @@ export interface AgentScenarioListResponse {
   total: number;
 }
 
+export interface AgentWorkflowNode {
+  id: string;
+  workflow_id: string;
+  agent_id: string;
+  node_order: number;
+  x: number;
+  y: number;
+  input_contract: string;
+  output_contract: string;
+  readable_space_policy: string;
+  writable_space_policy: string;
+  memory_candidate_policy: string;
+  config: Record<string, unknown> | null;
+}
+
+export interface AgentWorkflowEdge {
+  id: string;
+  workflow_id: string;
+  source_node_id: string;
+  target_node_id: string;
+  handoff_contract: string;
+  condition: string | null;
+}
+
+export interface AgentWorkflow {
+  id: string;
+  scenario_id: string;
+  name: string;
+  description: string;
+  layout_mode: string;
+  is_default: boolean;
+  status: string;
+  version: string;
+  memory_write_policy: string;
+  created_at: string;
+  updated_at: string;
+  nodes: AgentWorkflowNode[];
+  edges: AgentWorkflowEdge[];
+}
+
+export interface AgentWorkflowListResponse {
+  items: AgentWorkflow[];
+  total: number;
+}
+
+export interface AgentWorkflowNodeInput {
+  agent_id: string;
+  node_order: number;
+  x?: number;
+  y?: number;
+  input_contract?: string;
+  output_contract?: string;
+  readable_space_policy?: string;
+  writable_space_policy?: string;
+  memory_candidate_policy?: string;
+  config?: Record<string, unknown> | null;
+}
+
+export interface CreateAgentWorkflowInput {
+  scenario_id: string;
+  name: string;
+  description: string;
+  layout_mode?: "linear" | "canvas";
+  is_default?: boolean;
+  status?: string;
+  memory_write_policy?: string;
+  nodes?: AgentWorkflowNodeInput[];
+}
+
+export interface UpdateAgentWorkflowInput {
+  name?: string;
+  description?: string;
+  layout_mode?: "linear" | "canvas";
+  is_default?: boolean;
+  status?: string;
+  memory_write_policy?: string;
+  nodes?: AgentWorkflowNodeInput[];
+}
+
+export interface AgentWorkflowPlanStep {
+  step_order: number;
+  agent_id: string;
+  agent_name: string;
+  bound_code_agent: string;
+  input_contract: string;
+  output_contract: string;
+  handoff_contract: string;
+  readable_space_policy: string;
+  writable_space_policy: string;
+  memory_candidate_policy: string;
+}
+
+export interface AgentWorkflowPlan {
+  workflow_id: string;
+  summary: string;
+  steps: AgentWorkflowPlanStep[];
+}
+
 export interface AgentMemoryCandidate {
   id: string;
   run_id: string;
@@ -169,6 +267,48 @@ export async function createAgentScenario(
     }),
   });
   return parseResponse<AgentScenario>(response);
+}
+
+export async function listAgentWorkflows(
+  scenarioId?: string,
+): Promise<AgentWorkflowListResponse> {
+  const suffix = scenarioId ? `?scenario_id=${encodeURIComponent(scenarioId)}` : "";
+  const response = await fetch(`${API_BASE}/agent-workflows${suffix}`);
+  return parseResponse<AgentWorkflowListResponse>(response);
+}
+
+export async function createAgentWorkflow(
+  input: CreateAgentWorkflowInput,
+): Promise<AgentWorkflow> {
+  const response = await fetch(`${API_BASE}/agent-workflows`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+  return parseResponse<AgentWorkflow>(response);
+}
+
+export async function updateAgentWorkflow(
+  workflowId: string,
+  input: UpdateAgentWorkflowInput,
+): Promise<AgentWorkflow> {
+  const response = await fetch(`${API_BASE}/agent-workflows/${workflowId}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+  return parseResponse<AgentWorkflow>(response);
+}
+
+export async function planAgentWorkflow(workflowId: string): Promise<AgentWorkflowPlan> {
+  const response = await fetch(`${API_BASE}/agent-workflows/${workflowId}/plan`, {
+    method: "POST",
+  });
+  return parseResponse<AgentWorkflowPlan>(response);
 }
 
 export async function syncLocalAgents(): Promise<AgentSyncResponse> {

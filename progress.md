@@ -653,3 +653,26 @@
 **验证结果**:
 - `backend/.venv/bin/python -m json.tool feature_list.json` ✅
 - `rg "Agent 工作流编排画布|AgentWorkflow" feature_list.json docs/specs` ✅
+
+## 2026-06-01: feat-023 Agent 工作流编排画布实现完成
+
+**操作**: 实现 Agent 模块内的场景工作流编排 MVP，并按 harness 流程完成独立 Evaluator 验收。
+
+**完成范围**:
+- 后端新增 `AgentWorkflow`、`AgentWorkflowNode`、`AgentWorkflowEdge` 数据模型。
+- 后端新增 `/api/v1/agent-workflows` CRUD、按 `scenario_id` 查询、默认场景工作流生成和 `/plan` 执行计划接口。
+- 前端 Agents 面板新增“场景工作流”区域：按当前场景加载 workflow、Agent palette 加入步骤、HTML5 拖拽排序、↑/↓ 辅助排序、移除、保存工作流、生成执行计划。
+- 顶部筛选区默认收敛为搜索 + `筛选条件`，详细筛选展开后才显示，避免多个“全部”占满首屏。
+- 修复单独运行 Evaluator 时没有把指定 feature 验收标准传入 prompt 的 harness 问题。
+- 本地 8000 后端已重启到新版代码，浏览器确认 Agent 页面不再出现 `Not Found`，工作流步骤和执行计划均可正常加载。
+
+**验证结果**:
+- `backend/.venv/bin/python -m pytest backend/tests/unit/test_agent_service.py backend/tests/integration/test_agents_api.py -v --tb=short` ✅ 16 passed
+- `cd backend && .venv/bin/python -m mypy src --strict --no-error-summary` ✅
+- `cd backend && .venv/bin/python -m ruff check src tests` ✅
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 70 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test 12 passed
+- Browser 验证 ✅ Agent 页面有 `场景工作流`，工作流步骤非 0，执行计划接口返回成功
+- `backend/.venv/bin/python -m agents --agent evaluator feat-023` ✅ Evaluator PASS（8/8 验收标准全部通过）

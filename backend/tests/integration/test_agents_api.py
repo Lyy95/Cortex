@@ -93,6 +93,78 @@ async def test_create_custom_agent_scenario(client: AsyncClient) -> None:
     assert len(body["steps"]) == 2
 
 
+async def test_agent_workflows_include_default_plan(client: AsyncClient) -> None:
+    scenario = (await client.get("/api/v1/agent-scenarios")).json()["items"][0]
+
+    response = await client.get(f"/api/v1/agent-workflows?scenario_id={scenario['id']}")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["total"] >= 1
+    workflow = body["items"][0]
+    assert workflow["scenario_id"] == scenario["id"]
+    assert workflow["nodes"][0]["node_order"] == 1
+
+    plan_response = await client.post(f"/api/v1/agent-workflows/{workflow['id']}/plan")
+    assert plan_response.status_code == 200
+    assert "不自动运行" in plan_response.json()["summary"]
+    assert plan_response.json()["steps"][0]["bound_code_agent"]
+
+
+async def test_create_and_update_agent_workflow(client: AsyncClient) -> None:
+    scenario = (await client.get("/api/v1/agent-scenarios")).json()["items"][0]
+    agents = (await client.get("/api/v1/agents")).json()["items"][:2]
+
+    create_response = await client.post(
+        "/api/v1/agent-workflows",
+        json={
+            "scenario_id": scenario["id"],
+            "name": "我的产品开发流",
+            "description": "可拖拽排序的线性 Agent 工作流",
+            "nodes": [
+                {
+                    "agent_id": agents[0]["id"],
+                    "node_order": 1,
+                    "input_contract": "需求",
+                    "output_contract": "计划",
+                },
+                {
+                    "agent_id": agents[1]["id"],
+                    "node_order": 2,
+                    "input_contract": "计划",
+                    "output_contract": "实现",
+                },
+            ],
+        },
+    )
+    assert create_response.status_code == 201
+    workflow_id = create_response.json()["id"]
+
+    update_response = await client.put(
+        f"/api/v1/agent-workflows/{workflow_id}",
+        json={
+            "nodes": [
+                {
+                    "agent_id": agents[1]["id"],
+                    "node_order": 1,
+                    "input_contract": "计划",
+                    "output_contract": "实现",
+                },
+                {
+                    "agent_id": agents[0]["id"],
+                    "node_order": 2,
+                    "input_contract": "实现结果",
+                    "output_contract": "验收",
+                },
+            ]
+        },
+    )
+
+    assert update_response.status_code == 200
+    nodes = update_response.json()["nodes"]
+    assert [node["agent_id"] for node in nodes] == [agents[1]["id"], agents[0]["id"]]
+
+
 async def test_create_agent_run_and_memory_candidate(client: AsyncClient) -> None:
     space_id = await _create_personal_space(client)
     agent = (await client.get("/api/v1/agents/planner")).json()

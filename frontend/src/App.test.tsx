@@ -257,6 +257,91 @@ const createdScenario = {
   is_system_preset: false,
 };
 
+const developmentWorkflow = {
+  id: "01JWORKFLOWDEV000000000",
+  scenario_id: "01JSCENARIODEV000000000",
+  name: "开发场景工作流",
+  description: "把开发场景 Agent 串成可调整的个人工作流。",
+  layout_mode: "canvas",
+  is_default: true,
+  status: "draft",
+  version: "v1",
+  memory_write_policy: scenariosResponse.items[0].memory_write_policy,
+  created_at: "2026-05-31T10:00:00Z",
+  updated_at: "2026-05-31T10:00:00Z",
+  nodes: [
+    {
+      id: "01JWFNODEFE00000000000",
+      workflow_id: "01JWORKFLOWDEV000000000",
+      agent_id: frontendAgent.id,
+      node_order: 1,
+      x: 80,
+      y: 120,
+      input_contract: "接收用户输入、当前 Memory Space 与场景默认资料",
+      output_contract: "React UI",
+      readable_space_policy: frontendAgent.permission_policy.readable_space_policy,
+      writable_space_policy: frontendAgent.permission_policy.writable_space_policy,
+      memory_candidate_policy: "可复用结论进入候选记忆，用户确认后写入项目空间",
+      config: null,
+    },
+    {
+      id: "01JWFNODEPL00000000000",
+      workflow_id: "01JWORKFLOWDEV000000000",
+      agent_id: plannerAgent.id,
+      node_order: 2,
+      x: 300,
+      y: 120,
+      input_contract: "接收上一步交接物与必要证据",
+      output_contract: "milestone plan",
+      readable_space_policy: plannerAgent.permission_policy.readable_space_policy,
+      writable_space_policy: plannerAgent.permission_policy.writable_space_policy,
+      memory_candidate_policy: "可复用结论进入候选记忆，用户确认后写入项目空间",
+      config: null,
+    },
+  ],
+  edges: [
+    {
+      id: "01JWFEDGE000000000000",
+      workflow_id: "01JWORKFLOWDEV000000000",
+      source_node_id: "01JWFNODEFE00000000000",
+      target_node_id: "01JWFNODEPL00000000000",
+      handoff_contract: "上一步输出交给下一位 Agent，保留证据与边界说明",
+      condition: null,
+    },
+  ],
+};
+
+const workflowPlanResponse = {
+  workflow_id: developmentWorkflow.id,
+  summary: "这是一个可检查的 Agent 工作流执行计划，不自动运行外部 code agent。",
+  steps: [
+    {
+      step_order: 1,
+      agent_id: frontendAgent.id,
+      agent_name: frontendAgent.name,
+      bound_code_agent: frontendAgent.bound_code_agent,
+      input_contract: developmentWorkflow.nodes[0].input_contract,
+      output_contract: developmentWorkflow.nodes[0].output_contract,
+      handoff_contract: "上一步输出交给下一位 Agent，保留证据与边界说明",
+      readable_space_policy: developmentWorkflow.nodes[0].readable_space_policy,
+      writable_space_policy: developmentWorkflow.nodes[0].writable_space_policy,
+      memory_candidate_policy: developmentWorkflow.nodes[0].memory_candidate_policy,
+    },
+    {
+      step_order: 2,
+      agent_id: plannerAgent.id,
+      agent_name: plannerAgent.name,
+      bound_code_agent: plannerAgent.bound_code_agent,
+      input_contract: developmentWorkflow.nodes[1].input_contract,
+      output_contract: developmentWorkflow.nodes[1].output_contract,
+      handoff_contract: "上一步输出交给下一位 Agent，保留证据与边界说明",
+      readable_space_policy: developmentWorkflow.nodes[1].readable_space_policy,
+      writable_space_policy: developmentWorkflow.nodes[1].writable_space_policy,
+      memory_candidate_policy: developmentWorkflow.nodes[1].memory_candidate_policy,
+    },
+  ],
+};
+
 const agentCandidatesResponse = {
   items: [
     {
@@ -297,6 +382,55 @@ function mockWorkbenchFetch() {
 
     if (url === "/api/v1/agent-scenarios") {
       return jsonResponse(scenariosResponse);
+    }
+
+    if (url.endsWith("/plan") && url.startsWith("/api/v1/agent-workflows/") && init?.method === "POST") {
+      return jsonResponse(workflowPlanResponse);
+    }
+
+    if (url.startsWith("/api/v1/agent-workflows/") && init?.method === "PUT") {
+      const body = JSON.parse(String(init.body ?? "{}")) as {
+        nodes?: typeof developmentWorkflow.nodes;
+      };
+      return jsonResponse({
+        ...developmentWorkflow,
+        ...body,
+        nodes: (body.nodes ?? developmentWorkflow.nodes).map((node, index) => ({
+          ...developmentWorkflow.nodes[index % developmentWorkflow.nodes.length],
+          ...node,
+          id: `01JWFNODEUPDATED${index}`,
+          workflow_id: developmentWorkflow.id,
+          node_order: index + 1,
+        })),
+        updated_at: "2026-05-31T11:30:00Z",
+      });
+    }
+
+    if (url === "/api/v1/agent-workflows" && init?.method === "POST") {
+      const body = JSON.parse(String(init.body ?? "{}")) as {
+        nodes?: typeof developmentWorkflow.nodes;
+      };
+      return jsonResponse(
+        {
+          ...developmentWorkflow,
+          ...body,
+          id: "01JWORKFLOWCUSTOM000000",
+          is_default: false,
+          nodes: (body.nodes ?? developmentWorkflow.nodes).map((node, index) => ({
+            ...developmentWorkflow.nodes[index % developmentWorkflow.nodes.length],
+            ...node,
+            id: `01JWFNODECREATED${index}`,
+            workflow_id: "01JWORKFLOWCUSTOM000000",
+            node_order: index + 1,
+          })),
+        },
+        true,
+        201,
+      );
+    }
+
+    if (url.startsWith("/api/v1/agent-workflows")) {
+      return jsonResponse({ items: [developmentWorkflow], total: 1 });
     }
 
     if (url.startsWith("/api/v1/agent-memory-candidates")) {
@@ -523,13 +657,19 @@ describe("App", () => {
     fireEvent.click(screen.getByText("Agents"));
     expect(await screen.findByText("Agent 工作角色库")).toBeDefined();
     expect(screen.getByText(/调用轨迹和候选记忆/)).toBeDefined();
-    expect(await screen.findByText("开发场景")).toBeDefined();
+    expect((await screen.findAllByText("开发场景")).length).toBeGreaterThan(0);
     expect(screen.getByText("市场营销场景")).toBeDefined();
     expect(screen.getByText("研究场景")).toBeDefined();
     expect(screen.getByText("自定义组合")).toBeDefined();
+    expect(await screen.findByText("场景工作流")).toBeDefined();
+    expect(screen.getByText("保存工作流")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "生成执行计划" }));
+    expect(await screen.findByText("执行计划")).toBeDefined();
+    expect(screen.getByText(/不自动运行外部 code agent/)).toBeDefined();
     expect(screen.getAllByText("Claude Code").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Codex").length).toBeGreaterThan(0);
-    expect(screen.getByText("Kimi Code")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "清除筛选" }));
+    expect((await screen.findAllByText("Kimi Code")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Frontend Generator").length).toBeGreaterThan(0);
     expect(screen.queryByText("python -m agents --agent frontend-generator feat-009")).toBeNull();
 

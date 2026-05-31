@@ -5,6 +5,9 @@ from .agent import (
     AgentRun,
     AgentScenario,
     AgentScenarioStep,
+    AgentWorkflow,
+    AgentWorkflowEdge,
+    AgentWorkflowNode,
 )
 from .base import Base
 from .memory import Memory
@@ -17,6 +20,9 @@ __all__ = [
     "AgentRun",
     "AgentScenario",
     "AgentScenarioStep",
+    "AgentWorkflow",
+    "AgentWorkflowEdge",
+    "AgentWorkflowNode",
     "Base",
     "Memory",
     "MemorySpace",

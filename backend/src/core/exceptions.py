@@ -66,6 +66,15 @@ class AgentScenarioNotFoundError(CortexError):
         )
 
 
+class AgentWorkflowNotFoundError(CortexError):
+    def __init__(self, workflow_id: str) -> None:
+        super().__init__(
+            message=f"Agent workflow '{workflow_id}' not found",
+            code="AGENT_WORKFLOW_NOT_FOUND",
+            details={"workflow_id": workflow_id},
+        )
+
+
 class AgentRunNotFoundError(CortexError):
     def __init__(self, run_id: str) -> None:
         super().__init__(

@@ -8,12 +8,14 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import delete, desc, func, or_, select
 
+from api.v1.schemas import AgentWorkflowNodeInput
 from core.config import settings
 from core.exceptions import (
     AgentMemoryCandidateNotFoundError,
     AgentNotFoundError,
     AgentRunNotFoundError,
     AgentScenarioNotFoundError,
+    AgentWorkflowNotFoundError,
 )
 from models.agent import (
     AgentAsset,
@@ -22,6 +24,9 @@ from models.agent import (
     AgentRun,
     AgentScenario,
     AgentScenarioStep,
+    AgentWorkflow,
+    AgentWorkflowEdge,
+    AgentWorkflowNode,
 )
 from services import memory_service
 from services.space_service import get_space
@@ -29,7 +34,12 @@ from services.space_service import get_space
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from api.v1.schemas import AgentRunCreate, AgentScenarioCreate
+    from api.v1.schemas import (
+        AgentRunCreate,
+        AgentScenarioCreate,
+        AgentWorkflowCreate,
+        AgentWorkflowUpdate,
+    )
 
 
 @dataclass(frozen=True)
@@ -673,6 +683,270 @@ async def create_scenario(
     await session.commit()
     await session.refresh(scenario)
     return scenario
+
+
+async def _workflow_count_for_scenario(session: AsyncSession, scenario_id: str) -> int:
+    result = await session.execute(
+        select(func.count())
+        .select_from(AgentWorkflow)
+        .where(AgentWorkflow.scenario_id == scenario_id)
+    )
+    return int(result.scalar_one())
+
+
+async def _agent_default_policy(
+    session: AsyncSession,
+    agent_id: str,
+) -> tuple[str, str, str]:
+    policy = await get_agent_permission(session, agent_id)
+    readable = policy.readable_space_policy if policy else "默认只读取当前 Memory Space"
+    writable = (
+        policy.writable_space_policy
+        if policy
+        else "只生成候选记忆，确认后写入目标 Memory Space"
+    )
+    memory = "输出结论进入候选记忆，用户确认后写入目标 Memory Space"
+    return readable, writable, memory
+
+
+async def _replace_workflow_nodes(
+    session: AsyncSession,
+    workflow: AgentWorkflow,
+    nodes: list[AgentWorkflowNodeInput],
+) -> None:
+    await session.execute(
+        delete(AgentWorkflowEdge).where(AgentWorkflowEdge.workflow_id == workflow.id)
+    )
+    await session.execute(
+        delete(AgentWorkflowNode).where(AgentWorkflowNode.workflow_id == workflow.id)
+    )
+    await session.flush()
+
+    created_nodes: list[AgentWorkflowNode] = []
+    for index, node_input in enumerate(sorted(nodes, key=lambda item: item.node_order), start=1):
+        agent = await get_agent(session, node_input.agent_id)
+        readable, writable, memory = await _agent_default_policy(session, agent.id)
+        node = AgentWorkflowNode(
+            workflow_id=workflow.id,
+            agent_id=agent.id,
+            node_order=index,
+            x=node_input.x,
+            y=node_input.y,
+            input_contract=node_input.input_contract,
+            output_contract=node_input.output_contract,
+            readable_space_policy=node_input.readable_space_policy or readable,
+            writable_space_policy=node_input.writable_space_policy or writable,
+            memory_candidate_policy=node_input.memory_candidate_policy or memory,
+            config=node_input.config,
+        )
+        session.add(node)
+        await session.flush()
+        created_nodes.append(node)
+
+    for source, target in zip(created_nodes, created_nodes[1:], strict=False):
+        session.add(
+            AgentWorkflowEdge(
+                workflow_id=workflow.id,
+                source_node_id=source.id,
+                target_node_id=target.id,
+                handoff_contract=f"{source.output_contract} → {target.input_contract}",
+            )
+        )
+
+
+async def _scenario_default_node_inputs(
+    session: AsyncSession,
+    scenario_id: str,
+) -> list[AgentWorkflowNodeInput]:
+    steps = await list_scenario_steps(session, scenario_id)
+    nodes: list[AgentWorkflowNodeInput] = []
+    for index, step in enumerate(steps, start=1):
+        agent = await get_agent(session, step.agent_id)
+        readable, writable, memory = await _agent_default_policy(session, agent.id)
+        nodes.append(
+            AgentWorkflowNodeInput(
+                agent_id=agent.id,
+                node_order=index,
+                x=80 + (index - 1) * 220,
+                y=120,
+                input_contract=step.handoff_contract
+                if index > 1
+                else "接收用户输入、当前 Memory Space 和场景默认资料",
+                output_contract=step.expected_output,
+                readable_space_policy=readable,
+                writable_space_policy=writable,
+                memory_candidate_policy=memory,
+                config={"source": "scenario_step", "required": step.required},
+            )
+        )
+    return nodes
+
+
+async def _ensure_default_workflow_for_scenario(
+    session: AsyncSession,
+    scenario: AgentScenario,
+) -> None:
+    if await _workflow_count_for_scenario(session, scenario.id) > 0:
+        return
+    nodes = await _scenario_default_node_inputs(session, scenario.id)
+    workflow = AgentWorkflow(
+        scenario_id=scenario.id,
+        name=f"{scenario.name}默认工作流",
+        description=f"由 {scenario.name} 的场景步骤生成的线性 Agent 编排。",
+        layout_mode="linear",
+        is_default=True,
+        status="draft",
+        memory_write_policy=scenario.memory_write_policy,
+    )
+    session.add(workflow)
+    await session.flush()
+    await _replace_workflow_nodes(session, workflow, nodes)
+    await session.commit()
+
+
+async def _ensure_default_workflows(session: AsyncSession) -> None:
+    scenarios = await list_scenarios(session)
+    for scenario in scenarios:
+        await _ensure_default_workflow_for_scenario(session, scenario)
+
+
+async def list_workflows(
+    session: AsyncSession,
+    scenario_id: str | None = None,
+) -> list[AgentWorkflow]:
+    await _ensure_default_workflows(session)
+    stmt = select(AgentWorkflow).order_by(
+        AgentWorkflow.is_default.desc(),
+        AgentWorkflow.created_at,
+    )
+    if scenario_id is not None:
+        await get_scenario(session, scenario_id)
+        stmt = stmt.where(AgentWorkflow.scenario_id == scenario_id)
+    result = await session.execute(stmt)
+    return list(result.scalars().all())
+
+
+async def get_workflow(session: AsyncSession, workflow_id: str) -> AgentWorkflow:
+    await _ensure_default_workflows(session)
+    result = await session.execute(select(AgentWorkflow).where(AgentWorkflow.id == workflow_id))
+    workflow = result.scalar_one_or_none()
+    if workflow is None:
+        raise AgentWorkflowNotFoundError(workflow_id)
+    return workflow
+
+
+async def list_workflow_nodes(
+    session: AsyncSession,
+    workflow_id: str,
+) -> list[AgentWorkflowNode]:
+    result = await session.execute(
+        select(AgentWorkflowNode)
+        .where(AgentWorkflowNode.workflow_id == workflow_id)
+        .order_by(AgentWorkflowNode.node_order)
+    )
+    return list(result.scalars().all())
+
+
+async def list_workflow_edges(
+    session: AsyncSession,
+    workflow_id: str,
+) -> list[AgentWorkflowEdge]:
+    result = await session.execute(
+        select(AgentWorkflowEdge).where(AgentWorkflowEdge.workflow_id == workflow_id)
+    )
+    return list(result.scalars().all())
+
+
+async def create_workflow(
+    session: AsyncSession,
+    data: AgentWorkflowCreate,
+) -> AgentWorkflow:
+    scenario = await get_scenario(session, data.scenario_id)
+    nodes = data.nodes or await _scenario_default_node_inputs(session, scenario.id)
+    is_default = data.is_default or await _workflow_count_for_scenario(session, scenario.id) == 0
+    if is_default:
+        existing = await session.execute(
+            select(AgentWorkflow).where(AgentWorkflow.scenario_id == scenario.id)
+        )
+        for workflow in existing.scalars().all():
+            workflow.is_default = False
+
+    workflow = AgentWorkflow(
+        scenario_id=scenario.id,
+        name=data.name,
+        description=data.description,
+        layout_mode=data.layout_mode,
+        is_default=is_default,
+        status=data.status,
+        memory_write_policy=data.memory_write_policy,
+    )
+    session.add(workflow)
+    await session.flush()
+    await _replace_workflow_nodes(session, workflow, nodes)
+    await session.commit()
+    await session.refresh(workflow)
+    return workflow
+
+
+async def update_workflow(
+    session: AsyncSession,
+    workflow_id: str,
+    data: AgentWorkflowUpdate,
+) -> AgentWorkflow:
+    workflow = await get_workflow(session, workflow_id)
+    if data.name is not None:
+        workflow.name = data.name
+    if data.description is not None:
+        workflow.description = data.description
+    if data.layout_mode is not None:
+        workflow.layout_mode = data.layout_mode
+    if data.status is not None:
+        workflow.status = data.status
+    if data.memory_write_policy is not None:
+        workflow.memory_write_policy = data.memory_write_policy
+    if data.is_default is not None:
+        workflow.is_default = data.is_default
+        if data.is_default:
+            result = await session.execute(
+                select(AgentWorkflow).where(
+                    AgentWorkflow.scenario_id == workflow.scenario_id,
+                    AgentWorkflow.id != workflow.id,
+                )
+            )
+            for other in result.scalars().all():
+                other.is_default = False
+    if data.nodes is not None:
+        await _replace_workflow_nodes(session, workflow, data.nodes)
+    workflow.updated_at = datetime.now(UTC)
+    await session.commit()
+    await session.refresh(workflow)
+    return workflow
+
+
+async def workflow_plan_steps(
+    session: AsyncSession,
+    workflow_id: str,
+) -> list[dict[str, object]]:
+    workflow = await get_workflow(session, workflow_id)
+    nodes = await list_workflow_nodes(session, workflow.id)
+    plan: list[dict[str, object]] = []
+    for node in nodes:
+        agent = await get_agent(session, node.agent_id)
+        plan.append(
+            {
+                "step_order": node.node_order,
+                "agent_id": agent.id,
+                "agent_name": agent.name,
+                "bound_code_agent": agent.bound_code_agent,
+                "input_contract": node.input_contract,
+                "output_contract": node.output_contract,
+                "handoff_contract": node.output_contract,
+                "readable_space_policy": node.readable_space_policy,
+                "writable_space_policy": node.writable_space_policy,
+                "memory_candidate_policy": node.memory_candidate_policy,
+            }
+        )
+    return plan
 
 
 async def _agent_ids_for_scenario_type(

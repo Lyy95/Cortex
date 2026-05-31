@@ -114,6 +114,84 @@ class AgentScenarioStep(Base):
     required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
+class AgentWorkflow(Base):
+    __tablename__ = "agent_workflows"
+    __table_args__ = (
+        Index("ix_agent_workflows_scenario_id", "scenario_id"),
+        Index("ix_agent_workflows_default", "is_default"),
+    )
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=_generate_ulid)
+    scenario_id: Mapped[str] = mapped_column(
+        String(26),
+        ForeignKey("agent_scenarios.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    layout_mode: Mapped[str] = mapped_column(String(40), nullable=False, default="linear")
+    is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    status: Mapped[str] = mapped_column(String(40), nullable=False, default="draft")
+    version: Mapped[str] = mapped_column(String(40), nullable=False, default="v1")
+    memory_write_policy: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        nullable=False, default=lambda: datetime.now(UTC)
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        nullable=False, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC)
+    )
+
+
+class AgentWorkflowNode(Base):
+    __tablename__ = "agent_workflow_nodes"
+    __table_args__ = (Index("ix_agent_workflow_nodes_workflow", "workflow_id"),)
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=_generate_ulid)
+    workflow_id: Mapped[str] = mapped_column(
+        String(26),
+        ForeignKey("agent_workflows.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    agent_id: Mapped[str] = mapped_column(
+        String(26),
+        ForeignKey("agent_assets.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    node_order: Mapped[int] = mapped_column(Integer, nullable=False)
+    x: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    y: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    input_contract: Mapped[str] = mapped_column(Text, nullable=False)
+    output_contract: Mapped[str] = mapped_column(Text, nullable=False)
+    readable_space_policy: Mapped[str] = mapped_column(Text, nullable=False)
+    writable_space_policy: Mapped[str] = mapped_column(Text, nullable=False)
+    memory_candidate_policy: Mapped[str] = mapped_column(Text, nullable=False)
+    config: Mapped[dict[str, object] | None] = mapped_column(JSON, nullable=True, default=None)
+
+
+class AgentWorkflowEdge(Base):
+    __tablename__ = "agent_workflow_edges"
+    __table_args__ = (Index("ix_agent_workflow_edges_workflow", "workflow_id"),)
+
+    id: Mapped[str] = mapped_column(String(26), primary_key=True, default=_generate_ulid)
+    workflow_id: Mapped[str] = mapped_column(
+        String(26),
+        ForeignKey("agent_workflows.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    source_node_id: Mapped[str] = mapped_column(
+        String(26),
+        ForeignKey("agent_workflow_nodes.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    target_node_id: Mapped[str] = mapped_column(
+        String(26),
+        ForeignKey("agent_workflow_nodes.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    handoff_contract: Mapped[str] = mapped_column(Text, nullable=False)
+    condition: Mapped[str | None] = mapped_column(Text, nullable=True, default=None)
+
+
 class AgentRun(Base):
     __tablename__ = "agent_runs"
     __table_args__ = (

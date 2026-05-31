@@ -181,6 +181,117 @@ class AgentScenarioCreate(BaseModel):
     )
 
 
+class AgentWorkflowNodeInput(BaseModel):
+    agent_id: str
+    node_order: int = Field(ge=1)
+    x: int = 0
+    y: int = 0
+    input_contract: str = Field(default="接收上一步交接物或手动输入", max_length=5000)
+    output_contract: str = Field(default="输出可交接的工作产物", max_length=5000)
+    readable_space_policy: str = Field(default="默认只读取当前 Memory Space", max_length=1000)
+    writable_space_policy: str = Field(
+        default="只生成候选记忆，确认后写入目标 Memory Space",
+        max_length=1000,
+    )
+    memory_candidate_policy: str = Field(default="输出结论进入候选记忆", max_length=1000)
+    config: dict[str, Any] | None = None
+
+
+class AgentWorkflowCreate(BaseModel):
+    scenario_id: str
+    name: str = Field(min_length=1, max_length=255)
+    description: str = Field(min_length=1, max_length=5000)
+    layout_mode: Literal["linear", "canvas"] = "linear"
+    is_default: bool = False
+    status: str = Field(default="draft", min_length=1, max_length=40)
+    memory_write_policy: str = Field(
+        default="工作流输出只生成候选记忆，确认后写入目标 Memory Space。",
+        min_length=1,
+        max_length=1000,
+    )
+    nodes: list[AgentWorkflowNodeInput] = Field(default_factory=list)
+
+
+class AgentWorkflowUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=255)
+    description: str | None = Field(default=None, min_length=1, max_length=5000)
+    layout_mode: Literal["linear", "canvas"] | None = None
+    is_default: bool | None = None
+    status: str | None = Field(default=None, min_length=1, max_length=40)
+    memory_write_policy: str | None = Field(default=None, min_length=1, max_length=1000)
+    nodes: list[AgentWorkflowNodeInput] | None = None
+
+
+class AgentWorkflowNodeResponse(BaseModel):
+    id: str
+    workflow_id: str
+    agent_id: str
+    node_order: int
+    x: int
+    y: int
+    input_contract: str
+    output_contract: str
+    readable_space_policy: str
+    writable_space_policy: str
+    memory_candidate_policy: str
+    config: dict[str, Any] | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class AgentWorkflowEdgeResponse(BaseModel):
+    id: str
+    workflow_id: str
+    source_node_id: str
+    target_node_id: str
+    handoff_contract: str
+    condition: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class AgentWorkflowResponse(BaseModel):
+    id: str
+    scenario_id: str
+    name: str
+    description: str
+    layout_mode: str
+    is_default: bool
+    status: str
+    version: str
+    memory_write_policy: str
+    created_at: datetime
+    updated_at: datetime
+    nodes: list[AgentWorkflowNodeResponse] = Field(default_factory=list)
+    edges: list[AgentWorkflowEdgeResponse] = Field(default_factory=list)
+
+    model_config = {"from_attributes": True}
+
+
+class AgentWorkflowListResponse(BaseModel):
+    items: list[AgentWorkflowResponse]
+    total: int
+
+
+class AgentWorkflowPlanStep(BaseModel):
+    step_order: int
+    agent_id: str
+    agent_name: str
+    bound_code_agent: str
+    input_contract: str
+    output_contract: str
+    handoff_contract: str
+    readable_space_policy: str
+    writable_space_policy: str
+    memory_candidate_policy: str
+
+
+class AgentWorkflowPlanResponse(BaseModel):
+    workflow_id: str
+    summary: str
+    steps: list[AgentWorkflowPlanStep]
+
+
 class AgentMemoryCandidateInput(BaseModel):
     target_space_id: str
     content: str = Field(min_length=1, max_length=100_000)

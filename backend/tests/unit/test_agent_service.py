@@ -6,17 +6,29 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from api.v1.schemas import AgentRunCreate, AgentScenarioCreate, SpaceCreate
+from api.v1.schemas import (
+    AgentRunCreate,
+    AgentScenarioCreate,
+    AgentWorkflowCreate,
+    AgentWorkflowNodeInput,
+    AgentWorkflowUpdate,
+    SpaceCreate,
+)
 from core.config import settings
 from models.base import Base
 from services.agent_service import (
     accept_memory_candidate,
     create_agent_run,
     create_scenario,
+    create_workflow,
     list_agents,
     list_memory_candidates,
     list_scenarios,
+    list_workflow_nodes,
+    list_workflows,
     sync_local_agents,
+    update_workflow,
+    workflow_plan_steps,
 )
 from services.memory_service import list_memories
 from services.space_service import create_space
@@ -82,6 +94,89 @@ async def test_create_custom_scenario_with_selected_agents(
 
     assert scenario.name == "我的研究写作流"
     assert scenario.is_system_preset is False
+
+
+async def test_default_workflow_created_from_scenario_steps(
+    session: AsyncSession,
+) -> None:
+    scenario = (await list_scenarios(session))[0]
+
+    workflows = await list_workflows(session, scenario_id=scenario.id)
+    nodes = await list_workflow_nodes(session, workflows[0].id)
+
+    assert workflows[0].scenario_id == scenario.id
+    assert workflows[0].is_default is True
+    assert len(nodes) >= 1
+    assert nodes[0].node_order == 1
+    assert "Memory Space" in nodes[0].readable_space_policy
+
+
+async def test_create_and_update_workflow_order(
+    session: AsyncSession,
+) -> None:
+    scenario = (await list_scenarios(session))[0]
+    agents = await list_agents(session)
+    selected = agents[:2]
+    workflow = await create_workflow(
+        session,
+        AgentWorkflowCreate(
+            scenario_id=scenario.id,
+            name="我的开发工作流",
+            description="拖拽排序后的线性流程",
+            nodes=[
+                AgentWorkflowNodeInput(
+                    agent_id=selected[0].id,
+                    node_order=1,
+                    input_contract="需求",
+                    output_contract="计划",
+                ),
+                AgentWorkflowNodeInput(
+                    agent_id=selected[1].id,
+                    node_order=2,
+                    input_contract="计划",
+                    output_contract="实现",
+                ),
+            ],
+        ),
+    )
+
+    updated = await update_workflow(
+        session,
+        workflow.id,
+        AgentWorkflowUpdate(
+            nodes=[
+                AgentWorkflowNodeInput(
+                    agent_id=selected[1].id,
+                    node_order=1,
+                    input_contract="计划",
+                    output_contract="实现",
+                ),
+                AgentWorkflowNodeInput(
+                    agent_id=selected[0].id,
+                    node_order=2,
+                    input_contract="实现结果",
+                    output_contract="验收计划",
+                ),
+            ]
+        ),
+    )
+    nodes = await list_workflow_nodes(session, updated.id)
+
+    assert [node.agent_id for node in nodes] == [selected[1].id, selected[0].id]
+    assert [node.node_order for node in nodes] == [1, 2]
+
+
+async def test_workflow_plan_steps_explain_agents(
+    session: AsyncSession,
+) -> None:
+    workflow = (await list_workflows(session))[0]
+
+    plan = await workflow_plan_steps(session, workflow.id)
+
+    assert len(plan) >= 1
+    assert {"agent_name", "bound_code_agent", "memory_candidate_policy"}.issubset(
+        plan[0].keys()
+    )
 
 
 async def test_create_agent_run_with_memory_candidate(

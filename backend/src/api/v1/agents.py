@@ -15,6 +15,14 @@ from api.v1.schemas import (
     AgentScenarioResponse,
     AgentScenarioStepResponse,
     AgentSyncResponse,
+    AgentWorkflowCreate,
+    AgentWorkflowEdgeResponse,
+    AgentWorkflowListResponse,
+    AgentWorkflowNodeResponse,
+    AgentWorkflowPlanResponse,
+    AgentWorkflowPlanStep,
+    AgentWorkflowResponse,
+    AgentWorkflowUpdate,
 )
 from models.agent import (
     AgentAsset,
@@ -23,6 +31,9 @@ from models.agent import (
     AgentRun,
     AgentScenario,
     AgentScenarioStep,
+    AgentWorkflow,
+    AgentWorkflowEdge,
+    AgentWorkflowNode,
 )
 from services import agent_service
 from storage.database import get_session
@@ -61,6 +72,14 @@ def _candidate_response(
 
 def _step_response(step: AgentScenarioStep) -> AgentScenarioStepResponse:
     return AgentScenarioStepResponse.model_validate(step)
+
+
+def _workflow_node_response(node: AgentWorkflowNode) -> AgentWorkflowNodeResponse:
+    return AgentWorkflowNodeResponse.model_validate(node)
+
+
+def _workflow_edge_response(edge: AgentWorkflowEdge) -> AgentWorkflowEdgeResponse:
+    return AgentWorkflowEdgeResponse.model_validate(edge)
 
 
 async def _agent_response(
@@ -119,6 +138,29 @@ async def _scenario_response(
         created_at=scenario.created_at,
         updated_at=scenario.updated_at,
         steps=[_step_response(step) for step in steps],
+    )
+
+
+async def _workflow_response(
+    session: AsyncSession,
+    workflow: AgentWorkflow,
+) -> AgentWorkflowResponse:
+    nodes = await agent_service.list_workflow_nodes(session, workflow.id)
+    edges = await agent_service.list_workflow_edges(session, workflow.id)
+    return AgentWorkflowResponse(
+        id=workflow.id,
+        scenario_id=workflow.scenario_id,
+        name=workflow.name,
+        description=workflow.description,
+        layout_mode=workflow.layout_mode,
+        is_default=workflow.is_default,
+        status=workflow.status,
+        version=workflow.version,
+        memory_write_policy=workflow.memory_write_policy,
+        created_at=workflow.created_at,
+        updated_at=workflow.updated_at,
+        nodes=[_workflow_node_response(node) for node in nodes],
+        edges=[_workflow_edge_response(edge) for edge in edges],
     )
 
 
@@ -187,6 +229,64 @@ async def create_agent_scenario(
 ) -> AgentScenarioResponse:
     scenario = await agent_service.create_scenario(session, data)
     return await _scenario_response(session, scenario)
+
+
+@router.get("/agent-workflows", response_model=AgentWorkflowListResponse)
+async def list_agent_workflows(
+    scenario_id: str | None = None,
+    session: AsyncSession = Depends(get_session),
+) -> AgentWorkflowListResponse:
+    workflows = await agent_service.list_workflows(session, scenario_id=scenario_id)
+    return AgentWorkflowListResponse(
+        items=[await _workflow_response(session, workflow) for workflow in workflows],
+        total=len(workflows),
+    )
+
+
+@router.post(
+    "/agent-workflows",
+    response_model=AgentWorkflowResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_agent_workflow(
+    data: AgentWorkflowCreate,
+    session: AsyncSession = Depends(get_session),
+) -> AgentWorkflowResponse:
+    workflow = await agent_service.create_workflow(session, data)
+    return await _workflow_response(session, workflow)
+
+
+@router.get("/agent-workflows/{workflow_id}", response_model=AgentWorkflowResponse)
+async def get_agent_workflow(
+    workflow_id: str,
+    session: AsyncSession = Depends(get_session),
+) -> AgentWorkflowResponse:
+    workflow = await agent_service.get_workflow(session, workflow_id)
+    return await _workflow_response(session, workflow)
+
+
+@router.put("/agent-workflows/{workflow_id}", response_model=AgentWorkflowResponse)
+async def update_agent_workflow(
+    workflow_id: str,
+    data: AgentWorkflowUpdate,
+    session: AsyncSession = Depends(get_session),
+) -> AgentWorkflowResponse:
+    workflow = await agent_service.update_workflow(session, workflow_id, data)
+    return await _workflow_response(session, workflow)
+
+
+@router.post("/agent-workflows/{workflow_id}/plan", response_model=AgentWorkflowPlanResponse)
+async def plan_agent_workflow(
+    workflow_id: str,
+    session: AsyncSession = Depends(get_session),
+) -> AgentWorkflowPlanResponse:
+    workflow = await agent_service.get_workflow(session, workflow_id)
+    steps = await agent_service.workflow_plan_steps(session, workflow.id)
+    return AgentWorkflowPlanResponse(
+        workflow_id=workflow.id,
+        summary=f"{workflow.name}：{len(steps)} 个 Agent 步骤，生成执行计划但不自动运行。",
+        steps=[AgentWorkflowPlanStep(**step) for step in steps],
+    )
 
 
 @router.get("/agent-runs", response_model=AgentRunListResponse)
