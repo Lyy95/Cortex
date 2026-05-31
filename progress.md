@@ -621,3 +621,20 @@
 
 **验证结果**:
 - `rg "Cortex Agent 模块需求与数据模型规格|AgentMemoryCandidate" docs/specs` ✅ 可检索到新文档。
+
+## 2026-05-31: 修复窄宽度左侧导航与 Agent 筛选栏
+
+**操作**: 根据浏览器反馈，修复聊天框缩小时左侧导航消失的问题，并收敛 Agent 首页筛选栏的信息表达。
+
+**完成范围**:
+- 主布局从 `lg` 才显示左侧导航改为所有宽度保留左侧导航。
+- 窄宽度下左侧导航自动变成 56px 图标栏，`sm` 以上恢复文字标签。
+- Agent 筛选栏缩小高度和宽度，搜索框不再占满整行。
+- 筛选默认项从多个模糊的 `全部` 改为 `全部工具`、`全部来源`、`全部输出`。
+- 场景重置按钮从 `全部场景` 改为 `清除场景`，避免和筛选项混淆。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 65 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test 12 passed

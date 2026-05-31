@@ -55,6 +55,15 @@ function sourceLabel(sourceType: string) {
   return sourceType;
 }
 
+function filterOptionLabel(type: "tool" | "source" | "output", value: string) {
+  if (value !== "全部") {
+    return type === "source" ? sourceLabel(value) : value;
+  }
+  if (type === "tool") return "全部工具";
+  if (type === "source") return "全部来源";
+  return "全部输出";
+}
+
 function compactDate(value: string | null | undefined) {
   if (!value) return "未归档调用";
   return value.replace("T", " ").slice(0, 16);
@@ -598,56 +607,60 @@ export function AgentsPanel() {
             ))}
           </div>
 
-          <div className="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
+          <div className="mt-6 rounded-md border border-slate-200 bg-white p-3">
+            <div className="grid gap-2 xl:grid-cols-[minmax(220px,420px)_1fr] xl:items-center">
               <label className="min-w-0">
                 <span className="sr-only">搜索 Agent</span>
                 <input
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-100"
+                  className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-100"
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="搜索 Agent、工作价值或输出"
                   value={query}
                 />
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 xl:justify-end">
                 <select
                   aria-label="筛选 code agent"
-                  className="h-11 min-w-36 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
+                  className="h-10 min-w-32 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
                   onChange={(event) => setCodeAgentFilter(event.target.value)}
                   value={codeAgentFilter}
                 >
                   {codeAgents.map((item) => (
-                    <option key={item}>{item}</option>
+                    <option key={item} value={item}>
+                      {filterOptionLabel("tool", item)}
+                    </option>
                   ))}
                 </select>
                 <select
                   aria-label="筛选来源"
-                  className="h-11 min-w-36 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
+                  className="h-10 min-w-32 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
                   onChange={(event) => setSourceFilter(event.target.value)}
                   value={sourceFilter}
                 >
                   {sourceTypes.map((item) => (
                     <option key={item} value={item}>
-                      {item === "全部" ? item : sourceLabel(item)}
+                      {filterOptionLabel("source", item)}
                     </option>
                   ))}
                 </select>
                 <select
                   aria-label="筛选输出"
-                  className="h-11 min-w-36 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
+                  className="h-10 min-w-32 flex-1 rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
                   onChange={(event) => setOutputFilter(event.target.value)}
                   value={outputFilter}
                 >
                   {outputTypes.map((item) => (
-                    <option key={item}>{item}</option>
+                    <option key={item} value={item}>
+                      {filterOptionLabel("output", item)}
+                    </option>
                   ))}
                 </select>
                 <button
-                  className="h-11 min-w-28 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 sm:flex-none"
+                  className="h-10 min-w-28 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:flex-none"
                   onClick={() => setSelectedScenarioId("all")}
                   type="button"
                 >
-                  全部场景
+                  清除场景
                 </button>
               </div>
             </div>

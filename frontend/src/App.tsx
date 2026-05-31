@@ -249,7 +249,7 @@ function App() {
 
   return (
     <div className="h-screen overflow-hidden bg-slate-100 text-slate-950">
-      <div className="grid h-full grid-cols-1 grid-rows-[44px_minmax(0,1fr)] overflow-hidden rounded-[10px] border border-slate-300 bg-white shadow-sm lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="grid h-full grid-cols-[56px_minmax(0,1fr)] grid-rows-[44px_minmax(0,1fr)] overflow-hidden rounded-[10px] border border-slate-300 bg-white shadow-sm sm:grid-cols-[180px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[260px_minmax(0,1fr)]">
         <TopBar
           className="col-span-full row-start-1"
           onCreateProject={() => setIsProjectDialogOpen(true)}
@@ -260,12 +260,12 @@ function App() {
 
         <LeftSidebar
           activeAsset={activeAsset}
-          className="hidden lg:col-start-1 lg:row-start-2 lg:flex"
+          className="col-start-1 row-start-2 flex"
           onSelectAsset={setActiveAsset}
         />
 
         {/* Main workspace area */}
-        <section className="col-start-1 row-start-2 flex min-h-0 min-w-0 flex-col lg:col-start-2">
+        <section className="col-start-2 row-start-2 flex min-h-0 min-w-0 flex-col">
           {renderMainPanel()}
         </section>
 
