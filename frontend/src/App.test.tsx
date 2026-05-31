@@ -134,8 +134,7 @@ describe("App", () => {
       "🔌MCP",
     ]);
 
-    // Left sidebar shows a unified space switcher
-    expect(screen.getByText("Spaces")).toBeDefined();
+    // Top bar shows a unified space switcher
     expect(screen.getByRole("button", { name: "切换 Memory Space" })).toBeDefined();
 
     // Memory workspace is the default active panel
@@ -147,13 +146,13 @@ describe("App", () => {
   test("展示个人空间、项目空间和记忆汇总", async () => {
     render(<App />);
 
-    // Active space appears in the unified switcher
+    // Active space appears in the top bar switcher
     expect((await screen.findAllByText("Personal")).length).toBeGreaterThan(0);
-    expect(screen.getByText("个人空间 · 1 个项目空间")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "切换 Memory Space" }));
 
     expect(screen.getByText("Project Atlas")).toBeDefined();
+    expect(screen.getByText("1 个项目空间")).toBeDefined();
 
     // Total memory count (2 + 5 = 7) appears in space overview
     expect(await screen.findByText("7")).toBeDefined();
@@ -166,7 +165,8 @@ describe("App", () => {
     render(<App />);
 
     await screen.findByRole("button", { name: "切换 Memory Space" });
-    fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
+    fireEvent.click(screen.getByRole("button", { name: "切换 Memory Space" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ 新建项目空间" }));
 
     fireEvent.change(await screen.findByLabelText("项目名称"), {
       target: { value: "New Project" },
@@ -188,7 +188,8 @@ describe("App", () => {
     render(<App />);
 
     await screen.findByRole("button", { name: "切换 Memory Space" });
-    fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
+    fireEvent.click(screen.getByRole("button", { name: "切换 Memory Space" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ 新建项目空间" }));
     fireEvent.click(screen.getByRole("button", { name: "创建项目空间" }));
 
     expect(screen.getByText("项目空间名称不能为空")).toBeDefined();
@@ -201,7 +202,8 @@ describe("App", () => {
 
     expect(screen.queryByLabelText("项目名称")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
+    fireEvent.click(screen.getByRole("button", { name: "切换 Memory Space" }));
+    fireEvent.click(screen.getByRole("button", { name: "+ 新建项目空间" }));
 
     expect(await screen.findByRole("dialog")).toBeDefined();
     expect(screen.getByLabelText("项目名称")).toBeDefined();

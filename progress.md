@@ -542,3 +542,23 @@
 
 **说明**:
 - 本次只修改 `frontend/src/components/layout/LeftSidebar.tsx`、`frontend/src/App.test.tsx`、`progress.md`。
+
+## 2026-05-31: Space 切换器迁移到顶部栏
+
+**操作**: 根据浏览器评论，将 personal/project 空间切换从左侧栏迁移到顶部 `Cortex` 旁边的空间 badge 位置。
+
+**完成范围**:
+- `TopBar` 中的空间 badge 改为全局 Memory Space 切换器。
+- 顶部切换器下拉展示 personal/project 空间，并提供 `+ 新建项目空间`。
+- 创建项目空间弹窗和 API 调用逻辑上移到 `App.tsx`，不再由左侧栏负责。
+- `LeftSidebar` 移除 Spaces 区，只保留 Assets 导航。
+- 更新测试：通过顶部切换器查看 Project Atlas 和创建项目空间。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`frontend/src/components/layout/TopBar.tsx`、`frontend/src/components/layout/LeftSidebar.tsx`、`progress.md`。
