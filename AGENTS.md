@@ -3,7 +3,7 @@
 Cortex：AI 记忆中枢，通过 MCP 协议提供有边界的长期记忆存储。
 核心差异化：个人/项目/团队三层记忆空间隔离，模型中立，用户数据主权。
 
-> 产品定位详见 `PRD/Cortex-产品定位文档-v2.md`
+> 产品定位详见 `docs/PRD/Cortex-产品定位文档-v2.md`
 
 ## 启动流程 / Startup Workflow
 
@@ -11,7 +11,7 @@ Before writing code — 写代码之前必须执行以下步骤：
 
 1. **确认工作目录** `pwd`
 2. **完整阅读本文件**
-3. **阅读项目文档** `PRD/Cortex-产品定位文档-v2.md`
+3. **阅读项目文档** `docs/PRD/Cortex-产品定位文档-v2.md`
 4. **运行 `./init.sh`** 验证环境健康
 5. **阅读 `feature_list.json`** 了解当前功能状态
 6. **阅读 `artifacts/plan.md`** 了解当前 milestone 和验收标准
@@ -213,8 +213,8 @@ Before ending a session — 结束会话前必须做：
 ## 升级处理
 
 遇到以下情况时：
-- **架构决策**：查阅 `PRD/` 文档，否则问用户
-- **需求不清**：查阅 `PRD/Cortex-MVP-PRD-5天版.md`，否则问用户
+- **架构决策**：查阅 `docs/PRD/` 文档，否则问用户
+- **需求不清**：查阅 `docs/PRD/Cortex-MVP-PRD-5天版.md`，否则问用户
 - **测试反复失败（≥3 次）**：更新 progress，标记 HUMAN_NEEDED
 - **范围不清**：重新阅读 `feature_list.json` 的完成定义
 - **安全/隔离问题**：升级为 AGENTS.md 永久约束

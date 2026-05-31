@@ -2,7 +2,7 @@
 
 > **对应 Feature**: feat-009 | **状态**: in-progress | **设计日期**: 2026-05-31  
 > **设计角色**: UI Designer | **实施方**: Frontend Generator  
-> **参考文件**: `PRD/Cortex-产品定位文档-v2.md` · `docs/specs/Cortex-个人AI数据资产控制台设计规范.md` · `feature_list.json` · `frontend/src/App.tsx`
+> **参考文件**: `docs/PRD/Cortex-产品定位文档-v2.md` · `docs/specs/Cortex-个人AI数据资产控制台设计规范.md` · `feature_list.json` · `frontend/src/App.tsx`
 
 ---
 

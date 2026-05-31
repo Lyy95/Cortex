@@ -88,8 +88,8 @@ See [feature_list.json](feature_list.json) for the current source of truth.
 │       ├── components/      # layout, memory, asset panels
 │       └── App.tsx
 ├── tests/e2e/               # end-to-end REST/MCP validation
-├── PRD/                     # product positioning documents
-├── SOP/                     # development SOP and harness flow assets
+├── docs/PRD/                # product positioning documents
+├── docs/SOP/                # development SOP and harness flow assets
 ├── docs/specs/              # frontend/product design specifications
 ├── artifacts/               # planner/evaluator/status/QA artifacts
 ├── feature_list.json        # feature status source of truth
@@ -346,8 +346,8 @@ rg "Session\\.query|session\\.query" backend/src backend/tests tests/e2e
 
 ## Product Documents
 
-- Product positioning: [PRD/Cortex-产品定位文档-v2.md](PRD/Cortex-产品定位文档-v2.md)
-- Development SOP: [SOP/Cortex-开发SOP-v2.md](SOP/Cortex-开发SOP-v2.md)
+- Product positioning: [docs/PRD/Cortex-产品定位文档-v2.md](docs/PRD/Cortex-产品定位文档-v2.md)
+- Development SOP: [docs/SOP/Cortex-开发SOP-v2.md](docs/SOP/Cortex-开发SOP-v2.md)
 - Design specification: [docs/specs/Cortex-个人AI数据资产控制台设计规范.md](docs/specs/Cortex-个人AI数据资产控制台设计规范.md)
 - Feature source of truth: [feature_list.json](feature_list.json)
 - Current session status: [artifacts/status.md](artifacts/status.md)

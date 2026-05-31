@@ -33,7 +33,7 @@
 - feat-010 至 feat-014 是必须可用的 P0：Memory 工作台、MCP 接入、个人数据边界提示、导出/销毁基础版、本地状态页。
 - feat-015 至 feat-017 是轻量可见的 P0：Agent 面板、Skill 面板、Harness 证据面板，不做完整平台。
 - 前端设计规范已沉淀到 `docs/specs/Cortex-个人AI数据资产控制台设计规范.md`，后续 UI 实现应按该规范执行。
-- 当前工作树中 PRD/SOP 移动到 `docs/` 和 `.codex/` 不是本次 roadmap 修改产生，仍未处理。
+- PRD/SOP 已迁移到 `docs/PRD/` 与 `docs/SOP/`；`.codex/agents/` 配置已纳入仓库以便后续 Codex 子 Agent 调度。
 
 ## feat-015 本轮证据
 
