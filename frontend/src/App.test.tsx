@@ -101,6 +101,7 @@ const frontendAgent = {
   source_path: "/Users/lyy/agency-agents",
   role_file_path: "engineering/engineering-frontend-developer.md",
   role_file_summary: "Frontend developer agent for React, TypeScript, and UI implementation.",
+  role_file_excerpt: "# Frontend Developer\nBuilds React and TypeScript user interfaces.",
   bound_code_agent: "Claude Code",
   status: "active",
   categories: ["推荐", "系统"],
@@ -520,7 +521,7 @@ describe("App", () => {
 
     // Click Agents
     fireEvent.click(screen.getByText("Agents"));
-    expect(await screen.findByText("让 Agent 成为你的工作资产")).toBeDefined();
+    expect(await screen.findByText("Agent 工作角色库")).toBeDefined();
     expect(screen.getByText(/调用轨迹和候选记忆/)).toBeDefined();
     expect(await screen.findByText("开发场景")).toBeDefined();
     expect(screen.getByText("市场营销场景")).toBeDefined();
@@ -544,7 +545,7 @@ describe("App", () => {
     expect(screen.getByText("1 条候选记忆等待确认")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "返回 Agent 资产" }));
-    expect(screen.getByText("让 Agent 成为你的工作资产")).toBeDefined();
+    expect(screen.getByText("Agent 工作角色库")).toBeDefined();
 
     // Click Skills
     fireEvent.click(screen.getByText("Skills"));

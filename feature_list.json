@@ -58,7 +58,9 @@
       "id": "feat-002",
       "name": "Memory Space 数据模型 + CRUD API",
       "description": "MemorySpace SQLAlchemy 2.0 async 模型、CRUD service 层、REST API（POST/GET/PUT/DELETE /api/v1/spaces）。支持 personal/project 两种空间类型。pytest ≥8 条用例，mypy --strict 无报错。",
-      "dependencies": ["feat-001"],
+      "dependencies": [
+        "feat-001"
+      ],
       "status": "done",
       "evidence": "pytest 55 passed (26 unit/integration + 29 e2e), mypy --strict 0 errors, ruff 0 errors. POST/GET/PUT/DELETE /api/v1/spaces 全部通过。29 条 e2e 测试覆盖 9 场景：完整生命周期、数据完整性、多空间、错误处理、边界条件、Personal 重建、部分更新、CORS、幂等性。流水线全自动执行：Planner→3×Generator→3×Evaluator→QA，总成本 ~$4.48。"
     },
@@ -66,7 +68,9 @@
       "id": "feat-003",
       "name": "L2 原始内容存储 + 向量化",
       "description": "记忆内容写入/读取，OpenAI text-embedding-3-small 向量化。本地用 SQLite + sqlite-vec，云端用 pgvector。余弦相似度搜索。embed 失败 → 整条操作回滚。",
-      "dependencies": ["feat-002"],
+      "dependencies": [
+        "feat-002"
+      ],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，milestone feat-003）。实现 Memory 模型、embedding service、memory service、REST API。验证：backend pytest 54 passed；mypy src --strict 0 errors；ruff check src/tests/e2e passed；embedding 失败回滚与 space-scoped search 均有测试。"
     },
@@ -74,7 +78,9 @@
       "id": "feat-004",
       "name": "MCP Server + 4 个工具",
       "description": "MCP Server（stdio transport），4 个工具：cortex.list_spaces、cortex.search、cortex.add_memory、cortex.get_recent。所有工具必须显式传 space 参数。缺失/非法 space 返回结构化错误 + hint。",
-      "dependencies": ["feat-003"],
+      "dependencies": [
+        "feat-003"
+      ],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。实现 backend/src/cortex_mcp/server.py，提供 stdio FastMCP server 与 cortex.list_spaces/search/add_memory/get_recent。验证：backend/tests/unit/test_mcp_tools.py 3 passed；tests/e2e/test_memory_lifecycle_comprehensive.py 覆盖 MCP 成功路径、跨空间隔离、缺失/非法 space 结构化错误；E2E 64 passed。"
     },
@@ -82,7 +88,9 @@
       "id": "feat-005",
       "name": "前端空间管理页面",
       "description": "React 18 + TypeScript 空间管理页：列出空间、创建项目空间、显示记忆数量。TailwindCSS + shadcn/ui。vitest ≥5 条用例。API 调用统一走 frontend/src/api/。",
-      "dependencies": ["feat-002"],
+      "dependencies": [
+        "feat-002"
+      ],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。实现 frontend/src/api/spaces.ts 与空间管理 UI：空间列表、创建项目空间、显示 memory_count、错误/空状态。验证：cd frontend && npm run typecheck/lint/test 全部通过，vitest 8 passed。"
     },
@@ -90,7 +98,10 @@
       "id": "feat-006",
       "name": "前端记忆浏览与搜索",
       "description": "记忆内容查看和语义搜索 UI。连通后端 search API。搜索结果展示分数和元数据。",
-      "dependencies": ["feat-003", "feat-005"],
+      "dependencies": [
+        "feat-003",
+        "feat-005"
+      ],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。实现 frontend/src/api/memories.ts 与 App 记忆浏览/搜索 UI：按选中空间加载记忆、调用 search API、展示 similarity 与 metadata。验证：frontend typecheck/lint/test 全部通过，App.test.tsx 8 passed。"
     },
@@ -98,7 +109,9 @@
       "id": "feat-007",
       "name": "本地 SQLite 模式",
       "description": "完整的本地运行模式，使用 SQLite + sqlite-vec。与云端模式 API 接口一致。配置切换本地/云端。数据存储在 ~/.cortex/cortex.db。",
-      "dependencies": ["feat-003"],
+      "dependencies": [
+        "feat-003"
+      ],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。配置 storage_mode=local/cloud、默认 db_url=sqlite+aiosqlite:///~/.cortex/cortex.db，并通过 resolved_db_url 展开 home 目录；database.py 自动创建 SQLite 父目录并加载 sqlite-vec。验证：backend/tests/unit/test_config.py 2 passed；sqlite-vec model test passed；./init.sh 全绿。"
     },
@@ -106,7 +119,11 @@
       "id": "feat-008",
       "name": "端到端集成验证",
       "description": "QA Agent 端到端测试：完整生命周期、MCP 工具连通性、空间隔离性（personal 内容不能出现在 project 搜索结果中）、错误处理（缺失 space → 结构化错误）。",
-      "dependencies": ["feat-004", "feat-006", "feat-007"],
+      "dependencies": [
+        "feat-004",
+        "feat-006",
+        "feat-007"
+      ],
       "status": "done",
       "evidence": "Evaluator PASS（artifacts/feedback.md，feat-003-to-feat-008-verification）。新增 tests/e2e/test_memory_lifecycle_comprehensive.py 与 test_memory_mcp_integration.py。验证：backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short → 64 passed；覆盖 REST memory 生命周期、MCP 工具连通、REST/MCP 跨组件一致性、空间隔离、缺失/非法 space 结构化错误。./init.sh 全绿。"
     },
@@ -116,7 +133,10 @@
       "priority": "P0_core",
       "pillar": "个人资产底座",
       "description": "把前端从 demo/聊天壳改为个人 AI 数据资产控制台：左侧是 Memory、Agents、Skills、MCP、Harness 资产入口；中间默认是个人 Memory 工作台；右侧是轻量的个人数据边界提示和运行证据。",
-      "dependencies": ["feat-005", "feat-006"],
+      "dependencies": [
+        "feat-005",
+        "feat-006"
+      ],
       "status": "in-progress",
       "acceptance_criteria": [
         "首屏不出现聊天客户端语义，如新对话、发送消息、聊天记录",
@@ -134,7 +154,12 @@
       "priority": "P0_core",
       "pillar": "个人 Memory 底座",
       "description": "把 Memory 做成首屏核心工作台：个人空间优先，支持写入、搜索、最近记忆、空间选择和空间边界提示。这里证明 Cortex 首先是记忆资产底座，而不是聊天客户端。",
-      "dependencies": ["feat-003", "feat-005", "feat-006", "feat-009"],
+      "dependencies": [
+        "feat-003",
+        "feat-005",
+        "feat-006",
+        "feat-009"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "默认展示 personal space 的记忆资产，项目空间作为可切换隔离区",
@@ -150,7 +175,10 @@
       "priority": "P0_core",
       "pillar": "模型中立接入",
       "description": "让个人用户能把 Cortex 接入 Codex/Claude/Claude Code/Trae 等工具，并理解 MCP 是跨模型、跨工具访问同一套记忆资产的接口。",
-      "dependencies": ["feat-004", "feat-009"],
+      "dependencies": [
+        "feat-004",
+        "feat-009"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "前端展示 MCP 配置并支持复制",
@@ -166,7 +194,11 @@
       "priority": "P0_core",
       "pillar": "个人数据主权",
       "description": "用轻量提示面板回答用户最关心的问题：当前数据属于哪个 space、存在哪里、谁能读取、谁能写入、跨空间读取是否关闭。不做复杂权限后台。",
-      "dependencies": ["feat-009", "feat-010", "feat-011"],
+      "dependencies": [
+        "feat-009",
+        "feat-010",
+        "feat-011"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "提示面板显示当前 active space：personal 或 project:{name}",
@@ -182,7 +214,11 @@
       "priority": "P0_core",
       "pillar": "用户数据主权",
       "description": "先做最小可证明的数据主权：用户可以按 space 导出 Markdown/JSON，也可以看到销毁确认。导入和迁移工具延后，不混在 P0。",
-      "dependencies": ["feat-003", "feat-007", "feat-010"],
+      "dependencies": [
+        "feat-003",
+        "feat-007",
+        "feat-010"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "支持按 space 导出 Markdown/JSON",
@@ -198,7 +234,11 @@
       "priority": "P0_core",
       "pillar": "本地优先产品形态",
       "description": "不急着做完整桌面客户端，先提供本地状态页：API 状态、SQLite 路径、MCP server 配置、个人资产统计和启动说明。",
-      "dependencies": ["feat-004", "feat-007", "feat-011"],
+      "dependencies": [
+        "feat-004",
+        "feat-007",
+        "feat-011"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "展示一条命令启动本地 API 与 MCP server 的说明",
@@ -214,8 +254,11 @@
       "priority": "P0_core",
       "pillar": "个人 Agent 资产",
       "description": "把 Agent 从聊天角色变成知识工作者的个人 AI 工作角色资产：展示工作价值、适用场景、角色文件、数据边界、调用轨迹和候选记忆；v1 不在 Cortex 内执行 Agent runtime。",
-      "dependencies": ["feat-009", "feat-012"],
-      "status": "in-progress",
+      "dependencies": [
+        "feat-009",
+        "feat-012"
+      ],
+      "status": "done",
       "acceptance_criteria": [
         "左侧或主区存在 Agents 资产入口",
         "Agent 首页以简洁卡片/列表展示工作价值、适用场景、输出类型、绑定 code agent、状态和最近调用",
@@ -227,7 +270,7 @@
         "明确标注 v1 不执行 Agent，只登记资产、边界、场景和外部调用轨迹",
         "Agent 写入长期记忆必须经过用户确认"
       ],
-      "evidence": "已实现 Agent 资产数据模型/API + 前端资产库：新增 AgentAsset、AgentPermissionPolicy、AgentScenario、AgentScenarioStep、AgentRun、AgentMemoryCandidate 模型；新增 /api/v1/agents、/agents/{id}、/agents/sync-local、/agent-scenarios、/agent-runs、/agent-memory-candidates 接口；支持同步 ~/agency-agents 角色文件、系统预设开发/研究/市场营销/写作场景、自定义组合保存、外部调用轨迹归档、候选记忆确认写入。前端 Agents 面板改为 API 驱动的个人 AI 工作角色资产库：首页展示工作价值、输出类型、绑定 code agent、来源、状态和最近调用；详情页展示角色文件路径/摘要、输入输出、可读/可写边界、允许 MCP 工具、跨空间读取默认关闭、最近调用和候选记忆。验证：./init.sh ✅ backend 65 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test 12 passed；backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short ✅ 64 passed。浏览器插件因安全策略拒绝自动控制 http://127.0.0.1:5173，本次未做自动浏览器截图。仍需独立 Evaluator 判定后才能标 done。"
+      "evidence": "Evaluator PASS（artifacts/feedback.md，milestone feat-015）。后端新增 AgentAsset/AgentPermissionPolicy/AgentScenario/AgentScenarioStep/AgentRun/AgentMemoryCandidate 数据模型与 REST API；前端 Agents 面板改造为 API 驱动的个人 AI 工作角色资产库：首页场景/筛选/列表，详情页角色文件路径/摘要/预览、边界、调用轨迹、候选记忆；支持本地 agency-agents 同步、系统预设 4 场景、自定义组合保存、调用轨迹归档、候选记忆确认写入。验证：backend pytest 65 passed（含 11 条新增 agent 测试）；mypy 0 errors；ruff all passed；frontend typecheck/lint/test 12 passed；tests/e2e 64 passed。Evaluator 独立判定：9/9 验收标准全部通过。"
     },
     {
       "id": "feat-016",
@@ -235,7 +278,10 @@
       "priority": "P0_core",
       "pillar": "个人 Skill 资产",
       "description": "把 Skill 作为个人能力资产，但 v1 只展示用途、输入输出、依赖空间和输出策略，不做 Skill 市场或复杂执行平台。",
-      "dependencies": ["feat-009", "feat-012"],
+      "dependencies": [
+        "feat-009",
+        "feat-012"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "左侧或主区存在 Skills 资产入口",
@@ -251,7 +297,9 @@
       "priority": "P0_core",
       "pillar": "个人 AI 工作流治理",
       "description": "把 harness 从隐藏流程变成 AI coding 项目的可见证据资产：展示当前 feature 状态、验证命令、Evaluator/QA 结论、handoff、边界约束和下一步行动。不泛化成通用 DevOps。",
-      "dependencies": ["feat-009"],
+      "dependencies": [
+        "feat-009"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "左侧或右侧 Inspector 存在 Harness 入口",
@@ -267,7 +315,11 @@
       "priority": "P1_differentiator",
       "pillar": "长期记忆层级",
       "description": "在 L2 原始内容之外增加 L3 调用记忆：归档 Agent 运行、Skill 执行、MCP 调用、工具结果摘要，并继续受 space 隔离约束。",
-      "dependencies": ["feat-011", "feat-015", "feat-016"],
+      "dependencies": [
+        "feat-011",
+        "feat-015",
+        "feat-016"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "新增调用轨迹或 session 级记忆模型",
@@ -283,7 +335,9 @@
       "priority": "P1_differentiator",
       "pillar": "反厂商锁定",
       "description": "在导出/销毁基础能力稳定后，再从 ChatGPT/Claude/Notion/Markdown/本地文件导入历史个人记忆。导入时要求用户选择目标 space，避免混沌记忆池。",
-      "dependencies": ["feat-013"],
+      "dependencies": [
+        "feat-013"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "支持 Markdown/JSON 导入",
@@ -299,7 +353,9 @@
       "priority": "P2_growth",
       "pillar": "中期护城河",
       "description": "从个人 L2/L3 内容中提取结构化事实、偏好、约定，带置信度和来源引用。该能力价值高但容易污染长期记忆，必须等调用轨迹和确认流稳定后再做。",
-      "dependencies": ["feat-018"],
+      "dependencies": [
+        "feat-018"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "支持从 memory 或调用轨迹生成候选事实",
@@ -315,7 +371,11 @@
       "priority": "P2_growth",
       "pillar": "个人多身份扩展",
       "description": "在个人资产底座稳定后，增强项目空间：项目模板、项目级 Agent/Skill 权限、项目导入导出、从 cwd 推荐项目空间。近期只保留 personal/project 基础隔离。",
-      "dependencies": ["feat-009", "feat-015", "feat-016"],
+      "dependencies": [
+        "feat-009",
+        "feat-015",
+        "feat-016"
+      ],
       "status": "planned",
       "acceptance_criteria": [
         "内置至少 3 个空间模板",
@@ -331,7 +391,9 @@
       "priority": "P2_growth",
       "pillar": "团队/商业化",
       "description": "团队空间、成员权限、团队审计、共享知识和团队 MCP token 暂不进入个人优先阶段。等个人数据资产底座稳定后再规划。",
-      "dependencies": ["feat-021"],
+      "dependencies": [
+        "feat-021"
+      ],
       "status": "deferred",
       "acceptance_criteria": [
         "不出现在近期前端主导航中",

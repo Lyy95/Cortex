@@ -37,6 +37,7 @@ export interface AgentAsset {
   source_path: string | null;
   role_file_path: string | null;
   role_file_summary: string | null;
+  role_file_excerpt: string | null;
   bound_code_agent: string;
   status: string;
   categories: string[];

@@ -86,6 +86,7 @@ async def _agent_response(
         source_path=agent.source_path,
         role_file_path=agent.role_file_path,
         role_file_summary=agent.role_file_summary,
+        role_file_excerpt=agent_service.read_role_file_excerpt(agent),
         bound_code_agent=agent.bound_code_agent,
         status=agent.status,
         categories=agent.categories,

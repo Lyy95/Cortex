@@ -382,6 +382,26 @@ def _role_file_summary(root: Path, relative_path: str | None, fallback: str) -> 
     return " ".join(useful)[:500] or fallback
 
 
+def read_role_file_excerpt(agent: AgentAsset, max_chars: int = 1400) -> str | None:
+    if agent.role_file_path is None:
+        return None
+
+    source_root = Path(agent.source_path).expanduser() if agent.source_path else _agency_root()
+    path = source_root / agent.role_file_path
+    if not path.exists():
+        return None
+
+    try:
+        content = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+    stripped = content.strip()
+    if not stripped:
+        return None
+    return stripped[:max_chars]
+
+
 async def _agent_count(session: AsyncSession) -> int:
     result = await session.execute(select(func.count()).select_from(AgentAsset))
     return int(result.scalar_one())

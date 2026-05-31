@@ -585,3 +585,28 @@
 
 **说明**:
 - 本次修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`frontend/src/components/layout/TopBar.tsx`、`frontend/src/components/layout/LeftSidebar.tsx`、`progress.md`。
+
+## 2026-05-31: feat-015 Agent 模块收尾与 Evaluator PASS
+
+**操作**: 根据“页面有问题”的反馈，继续收敛 Agent 模块，让它更像知识工作者的个人 AI 工作角色资产库，而不是技术运行面板。
+
+**完成范围**:
+- Agent 首页标题改为 `Agent 工作角色库`，文案聚焦知识工作者、工作价值、场景、输出和边界。
+- 图标从字母 initials 进一步改为彩色渐变符号图标，增强辨识度。
+- 首页筛选区域改为可换行布局，避免浏览器缩小时控件挤压或内容消失。
+- 自定义组合默认折叠，只保留轻量摘要和“编辑组合”入口，减少首屏技术配置感。
+- Agent 详情页新增角色文件真实内容预览，由后端读取本地 `agency-agents` 角色文件片段返回。
+- 后端 `AgentAssetResponse` 新增 `role_file_excerpt` 字段，详情页展示角色文件路径、摘要和预览。
+- 独立 Evaluator 已运行并判定 feat-015 PASS，`feature_list.json` 已标记 `done`。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `backend/.venv/bin/python -m pytest backend/tests/unit/test_agent_service.py backend/tests/integration/test_agents_api.py -v --tb=short` ✅ 11 passed
+- `./init.sh` ✅ backend 65 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test 12 passed
+- `backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short` ✅ 64 passed
+- `backend/.venv/bin/python -m agents --agent evaluator feat-015` ✅ Evaluator PASS（9/9 验收标准全部通过）
+
+**说明**:
+- 本次修改 `frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/api/agents.ts`、`frontend/src/App.test.tsx`、`backend/src/api/v1/agents.py`、`backend/src/api/v1/schemas.py`、`backend/src/services/agent_service.py`、`feature_list.json`、`artifacts/feedback.md`、`artifacts/status.md`、`progress.md`。
+- 当前浏览器里如仍显示旧页面，主要原因可能是 5173/8000 仍由旧 dev server 进程提供，需要重启前后端服务。

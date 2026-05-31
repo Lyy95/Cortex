@@ -16,6 +16,19 @@ import { Badge, ErrorAlert } from "@/components/shared";
 
 const CATEGORY_ORDER = ["推荐", "系统", "个人"];
 
+const ICON_SYMBOLS: Record<string, string> = {
+  "backend-generator": "⌘",
+  evaluator: "✓",
+  "frontend-generator": "✦",
+  "marketing-strategist": "◈",
+  planner: "◇",
+  "product-manager": "◆",
+  qa: "◎",
+  researcher: "✺",
+  "ui-designer": "✹",
+  writer: "✎",
+};
+
 const ICON_STYLES: Record<string, string> = {
   "frontend-generator": "from-sky-400 via-cyan-300 to-emerald-300 text-slate-950",
   planner: "from-violet-500 via-fuchsia-400 to-rose-300 text-white",
@@ -48,8 +61,9 @@ function compactDate(value: string | null | undefined) {
 }
 
 function AgentIcon({ agent, size = "md" }: { agent: AgentAsset; size?: "md" | "lg" }) {
-  const sizeClass = size === "lg" ? "h-20 w-20 rounded-3xl text-xl" : "h-12 w-12 rounded-2xl text-sm";
+  const sizeClass = size === "lg" ? "h-20 w-20 rounded-3xl text-3xl" : "h-12 w-12 rounded-2xl text-xl";
   const palette = ICON_STYLES[agent.slug] ?? "from-slate-700 via-cyan-600 to-emerald-400 text-white";
+  const symbol = ICON_SYMBOLS[agent.slug] ?? agent.avatar;
 
   return (
     <div
@@ -57,7 +71,7 @@ function AgentIcon({ agent, size = "md" }: { agent: AgentAsset; size?: "md" | "l
     >
       <div className="absolute -right-3 -top-3 h-8 w-8 rounded-full bg-white/35" />
       <div className="absolute -bottom-4 left-2 h-10 w-10 rounded-full bg-white/20" />
-      <span className="relative">{agent.avatar}</span>
+      <span className="relative font-sans">{symbol}</span>
     </div>
   );
 }
@@ -225,14 +239,20 @@ function AgentDetail({
       <div className="mt-8 rounded-md border border-slate-200 bg-slate-50 p-5">
         <div className="text-sm font-semibold text-slate-950">适合放进哪些场景</div>
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {agentScenarios.map((scenario) => (
-            <div className="rounded-md bg-white p-3" key={scenario.id}>
-              <div className="text-sm font-medium text-slate-900">{scenario.name}</div>
-              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
-                {scenario.description}
-              </p>
+          {agentScenarios.length > 0 ? (
+            agentScenarios.map((scenario) => (
+              <div className="rounded-md bg-white p-3" key={scenario.id}>
+                <div className="text-sm font-medium text-slate-900">{scenario.name}</div>
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                  {scenario.description}
+                </p>
+              </div>
+            ))
+          ) : (
+            <div className="rounded-md bg-white p-3 text-sm text-slate-500">
+              暂未加入场景组合，可以在首页加入你的自定义组合。
             </div>
-          ))}
+          )}
         </div>
       </div>
 
@@ -253,6 +273,15 @@ function AgentDetail({
             <p className="leading-6 text-slate-700">
               {agent.role_file_summary ?? "暂无角色文件摘要"}
             </p>
+          </DetailRow>
+          <DetailRow label="文件预览">
+            {agent.role_file_excerpt ? (
+              <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-md bg-slate-950 p-4 font-mono text-xs leading-5 text-slate-100">
+                {agent.role_file_excerpt}
+              </pre>
+            ) : (
+              <span className="text-slate-400">未读取到本地角色文件内容</span>
+            )}
           </DetailRow>
         </div>
       </div>
@@ -343,6 +372,7 @@ export function AgentsPanel() {
   const [isSyncing, setIsSyncing] = useState(false);
   const [isSavingScenario, setIsSavingScenario] = useState(false);
   const [isDetailLoading, setIsDetailLoading] = useState(false);
+  const [isCustomComposerOpen, setIsCustomComposerOpen] = useState(false);
 
   const selectedScenario = useMemo(
     () => scenarios.find((scenario) => scenario.id === selectedScenarioId) ?? null,
@@ -485,6 +515,7 @@ export function AgentsPanel() {
       });
       await refreshCatalog();
       setSelectedScenarioId(scenario.id);
+      setIsCustomComposerOpen(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "自定义组合保存失败");
     } finally {
@@ -538,10 +569,10 @@ export function AgentsPanel() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
               <h2 className="text-3xl font-semibold tracking-normal text-slate-950">
-                让 Agent 成为你的工作资产
+                Agent 工作角色库
               </h2>
               <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-500">
-                先看它能帮你完成什么、适合哪些场景、会产出什么，再进入详情查看角色文件、数据边界、调用轨迹和候选记忆。
+                面向知识工作者管理可复用的 AI 工作角色：先看场景、工作价值和输出类型，再进入详情查看角色文件、数据边界、调用轨迹和候选记忆。
               </p>
             </div>
             <button
@@ -578,10 +609,10 @@ export function AgentsPanel() {
                   value={query}
                 />
               </label>
-              <div className="grid gap-2 sm:grid-cols-4">
+              <div className="flex flex-wrap gap-2">
                 <select
                   aria-label="筛选 code agent"
-                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                  className="h-11 min-w-36 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
                   onChange={(event) => setCodeAgentFilter(event.target.value)}
                   value={codeAgentFilter}
                 >
@@ -591,7 +622,7 @@ export function AgentsPanel() {
                 </select>
                 <select
                   aria-label="筛选来源"
-                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                  className="h-11 min-w-36 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
                   onChange={(event) => setSourceFilter(event.target.value)}
                   value={sourceFilter}
                 >
@@ -603,7 +634,7 @@ export function AgentsPanel() {
                 </select>
                 <select
                   aria-label="筛选输出"
-                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                  className="h-11 min-w-36 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none sm:flex-none"
                   onChange={(event) => setOutputFilter(event.target.value)}
                   value={outputFilter}
                 >
@@ -612,7 +643,7 @@ export function AgentsPanel() {
                   ))}
                 </select>
                 <button
-                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 hover:bg-slate-100"
+                  className="h-11 min-w-28 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 hover:bg-slate-100 sm:flex-none"
                   onClick={() => setSelectedScenarioId("all")}
                   type="button"
                 >
@@ -626,34 +657,52 @@ export function AgentsPanel() {
                 <div>
                   <div className="text-sm font-medium text-slate-900">自定义组合</div>
                   <div className="mt-1 text-xs text-slate-500">
-                    勾选你常用的 Agent，保存成个人工作场景。
+                    选择常用角色，保存成你的个人工作场景。
                   </div>
                 </div>
-                <button
-                  className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:bg-slate-300"
-                  disabled={isSavingScenario}
-                  onClick={handleSaveCustomScenario}
-                  type="button"
-                >
-                  {isSavingScenario ? "保存中" : "保存组合"}
-                </button>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {agents.map((agent) => (
-                  <label
-                    className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600"
-                    key={agent.id}
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    className="rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                    onClick={() => setIsCustomComposerOpen((current) => !current)}
+                    type="button"
                   >
-                    <input
-                      checked={customAgentIds.includes(agent.id)}
-                      className="h-3.5 w-3.5 accent-cyan-600"
-                      onChange={() => toggleCustomAgent(agent.id)}
-                      type="checkbox"
-                    />
-                    {agent.name}
-                  </label>
-                ))}
+                    {isCustomComposerOpen ? "收起" : "编辑组合"}
+                  </button>
+                  {isCustomComposerOpen ? (
+                    <button
+                      className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:bg-slate-300"
+                      disabled={isSavingScenario}
+                      onClick={handleSaveCustomScenario}
+                      type="button"
+                    >
+                      {isSavingScenario ? "保存中" : "保存组合"}
+                    </button>
+                  ) : null}
+                </div>
               </div>
+              {!isCustomComposerOpen ? (
+                <div className="mt-3 text-xs text-slate-500">
+                  已选 {customAgentIds.length} 个 Agent。首页保持浏览为主，需要编排时再展开。
+                </div>
+              ) : null}
+              {isCustomComposerOpen ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {agents.map((agent) => (
+                    <label
+                      className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600"
+                      key={agent.id}
+                    >
+                      <input
+                        checked={customAgentIds.includes(agent.id)}
+                        className="h-3.5 w-3.5 accent-cyan-600"
+                        onChange={() => toggleCustomAgent(agent.id)}
+                        type="checkbox"
+                      />
+                      {agent.name}
+                    </label>
+                  ))}
+                </div>
+              ) : null}
             </div>
           </div>
 

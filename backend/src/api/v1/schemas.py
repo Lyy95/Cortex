@@ -111,6 +111,7 @@ class AgentAssetResponse(BaseModel):
     source_path: str | None = None
     role_file_path: str | None = None
     role_file_summary: str | None = None
+    role_file_excerpt: str | None = None
     bound_code_agent: str
     status: str
     categories: list[str]
