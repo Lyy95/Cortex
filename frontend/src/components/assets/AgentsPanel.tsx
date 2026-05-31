@@ -1,230 +1,59 @@
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { Badge } from "@/components/shared";
+import {
+  AgentAsset,
+  AgentMemoryCandidate,
+  AgentScenario,
+  createAgentScenario,
+  getAgent,
+  listAgentMemoryCandidates,
+  listAgentScenarios,
+  listAgents,
+  syncLocalAgents,
+} from "@/api/agents";
+import { Badge, ErrorAlert } from "@/components/shared";
 
-type AgentCategory = "推荐" | "系统" | "个人";
-type CodeAgent = "Claude Code" | "Codex" | "Kimi Code";
-type ScenarioId = "development" | "marketing" | "research" | "custom";
+const CATEGORY_ORDER = ["推荐", "系统", "个人"];
 
-interface CortexAgentAsset {
-  id: string;
-  name: string;
-  role: string;
-  avatar: string;
-  category: AgentCategory;
-  codeAgent: CodeAgent;
-  status: "active" | "observed" | "not-bound";
-  roleFile: string;
-  invokedBy: string[];
-  canExecute: string[];
-  readableSpaces: string[];
-  writableSpaces: string[];
-  allowedTools: string[];
-  lastRun: string;
-  writePolicy: string;
-  evidence: string[];
-  scenarios: ScenarioId[];
-}
-
-interface Scenario {
-  id: ScenarioId;
-  name: string;
-  description: string;
-  agentIds: string[];
-}
-
-const SCENARIOS: Scenario[] = [
-  {
-    id: "development",
-    name: "开发场景",
-    description: "规划、实现、评审和验证串成一条可追踪的开发流水线。",
-    agentIds: ["planner", "frontend-generator", "backend-generator", "evaluator", "qa"],
-  },
-  {
-    id: "marketing",
-    name: "市场营销场景",
-    description: "把产品定位、内容生产、投放复盘沉淀成可复用的增长资产。",
-    agentIds: ["ui-designer", "evaluator", "codex-session"],
-  },
-  {
-    id: "research",
-    name: "研究场景",
-    description: "围绕问题拆解、证据收集、交叉验证和长期记忆写入组织 agent。",
-    agentIds: ["planner", "evaluator", "qa", "codex-session"],
-  },
-  {
-    id: "custom",
-    name: "自定义组合",
-    description: "选择你常用的一组 agent，形成自己的个人工作流。",
-    agentIds: ["frontend-generator", "ui-designer", "codex-session"],
-  },
-];
-
-const AGENT_ASSETS: CortexAgentAsset[] = [
-  {
-    id: "frontend-generator",
-    name: "Frontend Generator",
-    role: "实现 React/TypeScript 前端界面",
-    avatar: "FE",
-    category: "推荐",
-    codeAgent: "Claude Code",
-    status: "active",
-    roleFile: "engineering/engineering-frontend-developer.md",
-    invokedBy: ["python -m agents --agent frontend-generator feat-009"],
-    canExecute: ["frontend/src/"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["frontend/src/"],
-    allowedTools: ["cortex.search", "cortex.get_recent"],
-    lastRun: "2026-05-31 10:52",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["typecheck", "lint", "vitest"],
-    scenarios: ["development", "custom"],
-  },
-  {
-    id: "planner",
-    name: "Planner",
-    role: "把 feature 拆成 milestone 和验收标准",
-    avatar: "PL",
-    category: "系统",
-    codeAgent: "Claude Code",
-    status: "active",
-    roleFile: "project-management/project-manager-senior.md",
-    invokedBy: ["python -m agents --agent planner feat-009", "python -m agents feat-009"],
-    canExecute: ["artifacts/plan.md"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["artifacts only"],
-    allowedTools: ["cortex.list_spaces", "cortex.get_recent"],
-    lastRun: "2026-05-31 10:20",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["milestone plan", "acceptance criteria"],
-    scenarios: ["development", "research"],
-  },
-  {
-    id: "ui-designer",
-    name: "UI Designer",
-    role: "生成产品级 UI brief 和视觉规范落地建议",
-    avatar: "UI",
-    category: "系统",
-    codeAgent: "Claude Code",
-    status: "active",
-    roleFile: "design/design-ui-designer.md",
-    invokedBy: ["python -m agents --agent ui-designer feat-009"],
-    canExecute: ["artifacts/ui-design-brief.md"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["artifacts only"],
-    allowedTools: ["cortex.search", "cortex.get_recent"],
-    lastRun: "2026-05-31 10:31",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["UI brief", "design QA checklist"],
-    scenarios: ["development", "marketing", "custom"],
-  },
-  {
-    id: "backend-generator",
-    name: "Backend Generator",
-    role: "实现后端 API、模型和 service 层",
-    avatar: "BE",
-    category: "系统",
-    codeAgent: "Claude Code",
-    status: "active",
-    roleFile: "engineering/engineering-backend-architect.md",
-    invokedBy: ["python -m agents --agent backend-generator feat-010"],
-    canExecute: ["backend/src/", "backend/tests/"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["backend/src/", "backend/tests/"],
-    allowedTools: ["cortex.list_spaces", "cortex.add_memory"],
-    lastRun: "未在当前 feature 运行",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["pytest", "mypy", "ruff"],
-    scenarios: ["development"],
-  },
-  {
-    id: "evaluator",
-    name: "Evaluator",
-    role: "独立代码评审和证据驱动验收",
-    avatar: "EV",
-    category: "系统",
-    codeAgent: "Claude Code",
-    status: "active",
-    roleFile: "engineering/engineering-code-reviewer.md + testing/testing-evidence-collector.md",
-    invokedBy: ["python -m agents --agent evaluator feat-009"],
-    canExecute: ["artifacts/feedback.md", "artifacts/status.md"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["artifacts only"],
-    allowedTools: ["cortex.search", "cortex.get_recent"],
-    lastRun: "等待独立验收",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["PASS / FAIL / HUMAN_NEEDED"],
-    scenarios: ["development", "marketing", "research"],
-  },
-  {
-    id: "qa",
-    name: "QA Agent",
-    role: "端到端集成验证和现实检查",
-    avatar: "QA",
-    category: "系统",
-    codeAgent: "Claude Code",
-    status: "active",
-    roleFile: "testing/testing-reality-checker.md",
-    invokedBy: ["python -m agents --agent qa feat-009"],
-    canExecute: ["tests/e2e/", "artifacts/qa-report.md"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["tests/e2e/", "artifacts/qa-report.md"],
-    allowedTools: ["cortex.list_spaces", "cortex.search"],
-    lastRun: "等待 QA",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["QA VERDICT"],
-    scenarios: ["development", "research"],
-  },
-  {
-    id: "codex-session",
-    name: "Codex Session",
-    role: "当前协作会话，负责整合、修补和提交",
-    avatar: "CX",
-    category: "个人",
-    codeAgent: "Codex",
-    status: "observed",
-    roleFile: "AGENTS.md + docs/specs/",
-    invokedBy: ["当前用户对话", "浏览器评论"],
-    canExecute: ["workspace edits", "git commits", "verification commands"],
-    readableSpaces: ["personal", "project:cortex"],
-    writableSpaces: ["当前工作区"],
-    allowedTools: ["cortex.search", "cortex.add_memory", "cortex.get_recent"],
-    lastRun: "当前会话",
-    writePolicy: "长期记忆写入需用户确认",
-    evidence: ["commit history", "progress.md"],
-    scenarios: ["marketing", "research", "custom"],
-  },
-];
-
-const CATEGORY_ORDER: AgentCategory[] = ["推荐", "系统", "个人"];
-
-const iconStyles: Record<string, string> = {
+const ICON_STYLES: Record<string, string> = {
   "frontend-generator": "from-sky-400 via-cyan-300 to-emerald-300 text-slate-950",
   planner: "from-violet-500 via-fuchsia-400 to-rose-300 text-white",
   "ui-designer": "from-amber-300 via-orange-400 to-pink-400 text-white",
   "backend-generator": "from-indigo-500 via-blue-500 to-cyan-400 text-white",
   evaluator: "from-rose-400 via-red-400 to-amber-300 text-white",
   qa: "from-emerald-400 via-lime-300 to-yellow-300 text-slate-950",
-  "codex-session": "from-slate-800 via-cyan-700 to-teal-400 text-white",
+  "product-manager": "from-blue-500 via-cyan-400 to-teal-300 text-white",
+  researcher: "from-purple-500 via-sky-400 to-emerald-300 text-white",
+  writer: "from-cyan-500 via-blue-500 to-indigo-500 text-white",
+  "marketing-strategist": "from-pink-500 via-red-400 to-yellow-300 text-white",
 };
 
-function statusLabel(status: CortexAgentAsset["status"]) {
-  if (status === "active") {
-    return "已启用";
-  }
-  if (status === "observed") {
-    return "当前";
-  }
-  return "未绑定";
+function statusLabel(status: string) {
+  if (status === "active") return "已启用";
+  if (status === "observed") return "当前";
+  if (status === "not-bound") return "未绑定";
+  return status;
 }
 
-function AgentIcon({ agent, size = "md" }: { agent: CortexAgentAsset; size?: "md" | "lg" }) {
+function sourceLabel(sourceType: string) {
+  if (sourceType === "local-agency-agents") return "agency-agents";
+  if (sourceType === "manual") return "手动登记";
+  return sourceType;
+}
+
+function compactDate(value: string | null | undefined) {
+  if (!value) return "未归档调用";
+  return value.replace("T", " ").slice(0, 16);
+}
+
+function AgentIcon({ agent, size = "md" }: { agent: AgentAsset; size?: "md" | "lg" }) {
   const sizeClass = size === "lg" ? "h-20 w-20 rounded-3xl text-xl" : "h-12 w-12 rounded-2xl text-sm";
+  const palette = ICON_STYLES[agent.slug] ?? "from-slate-700 via-cyan-600 to-emerald-400 text-white";
 
   return (
     <div
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br font-mono font-bold shadow-sm ${sizeClass} ${iconStyles[agent.id]}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br font-mono font-bold shadow-sm ${sizeClass} ${palette}`}
     >
       <div className="absolute -right-3 -top-3 h-8 w-8 rounded-full bg-white/35" />
       <div className="absolute -bottom-4 left-2 h-10 w-10 rounded-full bg-white/20" />
@@ -242,7 +71,10 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-function TagList({ items, variant = "default" }: { items: string[]; variant?: "default" | "blue" | "cyan" | "amber" }) {
+function TagList({ items, variant = "default" }: { items: string[]; variant?: "default" | "blue" | "cyan" | "amber" | "emerald" }) {
+  if (items.length === 0) {
+    return <span className="text-slate-400">未设置</span>;
+  }
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((item) => (
@@ -254,14 +86,18 @@ function TagList({ items, variant = "default" }: { items: string[]; variant?: "d
   );
 }
 
+function scenarioAgentIds(scenario: AgentScenario | null) {
+  return new Set(scenario?.steps.map((step) => step.agent_id) ?? []);
+}
+
 function ScenarioCard({
   isSelected,
   scenario,
   onSelect,
 }: {
   isSelected: boolean;
-  scenario: Scenario;
-  onSelect: (scenario: ScenarioId) => void;
+  scenario: AgentScenario;
+  onSelect: (scenarioId: string) => void;
 }) {
   return (
     <button
@@ -275,9 +111,14 @@ function ScenarioCard({
     >
       <div className="flex items-center justify-between gap-3">
         <div className="text-sm font-semibold text-slate-950">{scenario.name}</div>
-        <Badge variant={isSelected ? "cyan" : "default"}>{scenario.agentIds.length} agents</Badge>
+        <Badge variant={isSelected ? "cyan" : "default"}>
+          {scenario.steps.length} agents
+        </Badge>
       </div>
-      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">{scenario.description}</p>
+      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">
+        {scenario.description}
+      </p>
+      <div className="mt-3 text-xs text-slate-400">{scenario.default_output_type}</div>
     </button>
   );
 }
@@ -286,9 +127,11 @@ function AgentListItem({
   agent,
   onSelect,
 }: {
-  agent: CortexAgentAsset;
-  onSelect: (agent: CortexAgentAsset) => void;
+  agent: AgentAsset;
+  onSelect: (agent: AgentAsset) => void;
 }) {
+  const latestRun = agent.recent_runs[0];
+
   return (
     <button
       aria-label={`查看 ${agent.name} 详情`}
@@ -298,30 +141,58 @@ function AgentListItem({
     >
       <AgentIcon agent={agent} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="truncate text-sm font-semibold text-slate-950">{agent.name}</div>
-          <Badge variant={agent.codeAgent === "Codex" ? "cyan" : "emerald"}>{agent.codeAgent}</Badge>
+          <Badge variant={agent.bound_code_agent === "Codex" ? "cyan" : "emerald"}>
+            {agent.bound_code_agent}
+          </Badge>
+          <Badge variant="default">{sourceLabel(agent.source_type)}</Badge>
         </div>
-        <div className="mt-1 truncate text-sm text-slate-500">{agent.role}</div>
+        <div className="mt-1 truncate text-sm text-slate-500">{agent.value_prop}</div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {agent.output_types.slice(0, 3).map((item) => (
+            <span
+              className="rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-500"
+              key={item}
+            >
+              {item}
+            </span>
+          ))}
+        </div>
       </div>
-      <div className="shrink-0 text-sm text-slate-300 group-hover:text-slate-500">{statusLabel(agent.status)}</div>
+      <div className="hidden shrink-0 text-right text-xs text-slate-400 sm:block">
+        <div>{statusLabel(agent.status)}</div>
+        <div className="mt-1">{compactDate(latestRun?.started_at)}</div>
+      </div>
     </button>
   );
 }
 
 function AgentDetail({
   agent,
+  candidatesByRun,
+  detailError,
+  isLoading,
   scenarios,
   onBack,
 }: {
-  agent: CortexAgentAsset;
-  scenarios: Scenario[];
+  agent: AgentAsset;
+  candidatesByRun: Record<string, AgentMemoryCandidate[]>;
+  detailError: string | null;
+  isLoading: boolean;
+  scenarios: AgentScenario[];
   onBack: () => void;
 }) {
-  const agentScenarios = scenarios.filter((scenario) => agent.scenarios.includes(scenario.id));
+  const agentScenarioIds = new Set(
+    scenarios
+      .filter((scenario) => scenario.steps.some((step) => step.agent_id === agent.id))
+      .map((scenario) => scenario.id),
+  );
+  const agentScenarios = scenarios.filter((scenario) => agentScenarioIds.has(scenario.id));
+  const permission = agent.permission_policy;
 
   return (
-    <div className="mx-auto max-w-4xl py-7">
+    <div className="mx-auto max-w-5xl py-7">
       <button
         aria-label="返回 Agent 资产"
         className="mb-6 text-sm text-slate-500 hover:text-slate-900"
@@ -335,74 +206,120 @@ function AgentDetail({
         <AgentIcon agent={agent} size="lg" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={agent.codeAgent === "Codex" ? "cyan" : "emerald"}>{agent.codeAgent}</Badge>
+            <Badge variant={agent.bound_code_agent === "Codex" ? "cyan" : "emerald"}>
+              {agent.bound_code_agent}
+            </Badge>
             <Badge variant="default">{statusLabel(agent.status)}</Badge>
+            <Badge variant="default">{sourceLabel(agent.source_type)}</Badge>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold tracking-normal text-slate-950">{agent.name}</h2>
-          <p className="mt-2 text-lg leading-8 text-slate-500">{agent.role}</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-normal text-slate-950">
+            {agent.name}
+          </h2>
+          <p className="mt-2 text-lg leading-8 text-slate-500">{agent.description}</p>
         </div>
       </div>
 
+      {detailError ? <div className="mt-6"><ErrorAlert message={detailError} /></div> : null}
+      {isLoading ? <div className="mt-6 text-sm text-slate-400">正在刷新 Agent 详情...</div> : null}
+
       <div className="mt-8 rounded-md border border-slate-200 bg-slate-50 p-5">
         <div className="text-sm font-semibold text-slate-950">适合放进哪些场景</div>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {agentScenarios.map((scenario) => (
             <div className="rounded-md bg-white p-3" key={scenario.id}>
               <div className="text-sm font-medium text-slate-900">{scenario.name}</div>
-              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{scenario.description}</p>
+              <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                {scenario.description}
+              </p>
             </div>
           ))}
         </div>
       </div>
 
       <div className="mt-10">
-        <h3 className="text-base font-semibold text-slate-950">角色与来源</h3>
+        <h3 className="text-base font-semibold text-slate-950">角色文件</h3>
         <div className="mt-3 rounded-md border border-slate-200 bg-white">
-          <DetailRow label="绑定工具">
-            <Badge variant={agent.codeAgent === "Codex" ? "cyan" : "emerald"}>{agent.codeAgent}</Badge>
+          <DetailRow label="文件路径">
+            <span className="break-all font-mono text-sm text-slate-700">
+              {agent.role_file_path ?? "未绑定角色文件"}
+            </span>
           </DetailRow>
-          <DetailRow label="角色文件">
-            <span className="break-all font-mono text-sm text-slate-700">{agent.roleFile}</span>
+          <DetailRow label="来源目录">
+            <span className="break-all font-mono text-sm text-slate-700">
+              {agent.source_path ?? "手动登记"}
+            </span>
           </DetailRow>
-          <DetailRow label="被哪里调用">
-            <div className="space-y-2">
-              {agent.invokedBy.map((source) => (
-                <div className="rounded-md bg-slate-50 px-3 py-2 font-mono text-sm text-slate-700" key={source}>
-                  {source}
-                </div>
-              ))}
-            </div>
+          <DetailRow label="角色摘要">
+            <p className="leading-6 text-slate-700">
+              {agent.role_file_summary ?? "暂无角色文件摘要"}
+            </p>
           </DetailRow>
         </div>
       </div>
 
       <div className="mt-10">
-        <h3 className="text-base font-semibold text-slate-950">能力与边界</h3>
+        <h3 className="text-base font-semibold text-slate-950">输入、输出与边界</h3>
         <div className="mt-3 rounded-md border border-slate-200 bg-white">
-          <DetailRow label="可以执行到哪里">
-            <TagList items={agent.canExecute} variant="blue" />
+          <DetailRow label="典型输入">
+            <TagList items={agent.input_types} variant="blue" />
+          </DetailRow>
+          <DetailRow label="典型输出">
+            <TagList items={agent.output_types} variant="emerald" />
           </DetailRow>
           <DetailRow label="可读空间">
-            <TagList items={agent.readableSpaces} variant="cyan" />
+            {permission?.readable_space_policy ?? "默认只读取当前 Memory Space"}
           </DetailRow>
           <DetailRow label="可写边界">
-            <TagList items={agent.writableSpaces} variant="amber" />
+            {permission?.writable_space_policy ?? "写入长期记忆前必须确认"}
           </DetailRow>
           <DetailRow label="允许 MCP 工具">
-            <TagList items={agent.allowedTools} />
+            <TagList items={permission?.allowed_mcp_tools ?? []} />
           </DetailRow>
-          <DetailRow label="记忆写入">{agent.writePolicy}</DetailRow>
+          <DetailRow label="记忆写入">
+            {permission?.requires_memory_confirmation
+              ? "长期记忆写入需用户确认"
+              : "允许自动写入"}
+          </DetailRow>
+          <DetailRow label="跨空间读取">
+            {permission?.cross_space_read_allowed ? "已开启" : "默认关闭"}
+          </DetailRow>
         </div>
       </div>
 
       <div className="mt-10">
-        <h3 className="text-base font-semibold text-slate-950">运行信息</h3>
-        <div className="mt-3 rounded-md border border-slate-200 bg-white">
-          <DetailRow label="类别">{agent.category}</DetailRow>
-          <DetailRow label="最近运行">{agent.lastRun}</DetailRow>
-          <DetailRow label="输出证据">
-            <TagList items={agent.evidence} />
-          </DetailRow>
+        <h3 className="text-base font-semibold text-slate-950">最近调用与候选记忆</h3>
+        <div className="mt-3 overflow-hidden rounded-md border border-slate-200 bg-white">
+          {agent.recent_runs.length === 0 ? (
+            <div className="px-4 py-8 text-center text-sm text-slate-400">
+              还没有调用轨迹。外部 Agent 执行后会归档到这里。
+            </div>
+          ) : (
+            agent.recent_runs.map((run) => {
+              const candidates = candidatesByRun[run.id] ?? [];
+              return (
+                <div className="border-t border-slate-100 px-4 py-4 first:border-t-0" key={run.id}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-sm font-medium text-slate-900">
+                      {run.trigger_source}
+                    </div>
+                    <Badge variant={run.status === "completed" ? "emerald" : "amber"}>
+                      {run.status}
+                    </Badge>
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">{run.output_summary}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <TagList items={run.artifact_refs} variant="blue" />
+                    <TagList items={run.tool_call_refs} />
+                  </div>
+                  {candidates.length > 0 ? (
+                    <div className="mt-3 rounded-md bg-cyan-50 px-3 py-2 text-xs text-cyan-800">
+                      {candidates.length} 条候选记忆等待确认
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
     </div>
@@ -410,43 +327,205 @@ function AgentDetail({
 }
 
 export function AgentsPanel() {
+  const [agents, setAgents] = useState<AgentAsset[]>([]);
+  const [scenarios, setScenarios] = useState<AgentScenario[]>([]);
   const [query, setQuery] = useState("");
-  const [codeAgentFilter, setCodeAgentFilter] = useState<"全部" | CodeAgent>("全部");
-  const [selectedScenario, setSelectedScenario] = useState<"全部" | ScenarioId>("development");
-  const [selectedAgent, setSelectedAgent] = useState<CortexAgentAsset | null>(null);
-  const [customAgentIds, setCustomAgentIds] = useState<string[]>(SCENARIOS.find((scenario) => scenario.id === "custom")?.agentIds ?? []);
+  const [codeAgentFilter, setCodeAgentFilter] = useState("全部");
+  const [sourceFilter, setSourceFilter] = useState("全部");
+  const [outputFilter, setOutputFilter] = useState("全部");
+  const [selectedScenarioId, setSelectedScenarioId] = useState("all");
+  const [selectedAgent, setSelectedAgent] = useState<AgentAsset | null>(null);
+  const [customAgentIds, setCustomAgentIds] = useState<string[]>([]);
+  const [candidatesByRun, setCandidatesByRun] = useState<Record<string, AgentMemoryCandidate[]>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [isSavingScenario, setIsSavingScenario] = useState(false);
+  const [isDetailLoading, setIsDetailLoading] = useState(false);
+
+  const selectedScenario = useMemo(
+    () => scenarios.find((scenario) => scenario.id === selectedScenarioId) ?? null,
+    [scenarios, selectedScenarioId],
+  );
+
+  const codeAgents = useMemo(
+    () => ["全部", ...Array.from(new Set(agents.map((agent) => agent.bound_code_agent)))],
+    [agents],
+  );
+  const sourceTypes = useMemo(
+    () => ["全部", ...Array.from(new Set(agents.map((agent) => agent.source_type)))],
+    [agents],
+  );
+  const outputTypes = useMemo(
+    () => ["全部", ...Array.from(new Set(agents.flatMap((agent) => agent.output_types)))],
+    [agents],
+  );
+
+  async function refreshCatalog() {
+    const [agentResponse, scenarioResponse] = await Promise.all([
+      listAgents(),
+      listAgentScenarios(),
+    ]);
+    setAgents(agentResponse.items);
+    setScenarios(scenarioResponse.items);
+    if (selectedScenarioId === "all") {
+      const development = scenarioResponse.items.find(
+        (scenario) => scenario.scenario_type === "development",
+      );
+      setSelectedScenarioId(development?.id ?? "all");
+    }
+  }
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadCatalog() {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const [agentResponse, scenarioResponse] = await Promise.all([
+          listAgents(),
+          listAgentScenarios(),
+        ]);
+        if (ignore) return;
+        setAgents(agentResponse.items);
+        setScenarios(scenarioResponse.items);
+        setCustomAgentIds(agentResponse.items.slice(0, 3).map((agent) => agent.id));
+        const development = scenarioResponse.items.find(
+          (scenario) => scenario.scenario_type === "development",
+        );
+        setSelectedScenarioId(development?.id ?? "all");
+      } catch (err) {
+        if (!ignore) {
+          setError(err instanceof Error ? err.message : "Agent 资产加载失败");
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadCatalog();
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const visibleAgents = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
+    const selectedIds = scenarioAgentIds(selectedScenario);
 
-    return AGENT_ASSETS.filter((agent) => {
+    return agents.filter((agent) => {
       const matchesScenario =
-        selectedScenario === "全部" ||
-        (selectedScenario === "custom"
+        selectedScenarioId === "all" ||
+        (selectedScenarioId === "custom-draft"
           ? customAgentIds.includes(agent.id)
-          : agent.scenarios.includes(selectedScenario));
+          : selectedIds.has(agent.id) || agent.scenario_tags.includes(selectedScenario?.scenario_type ?? ""));
       const matchesQuery =
         normalizedQuery.length === 0 ||
         agent.name.toLowerCase().includes(normalizedQuery) ||
-        agent.role.toLowerCase().includes(normalizedQuery);
-      const matchesCodeAgent = codeAgentFilter === "全部" || agent.codeAgent === codeAgentFilter;
+        agent.description.toLowerCase().includes(normalizedQuery) ||
+        agent.value_prop.toLowerCase().includes(normalizedQuery);
+      const matchesCodeAgent =
+        codeAgentFilter === "全部" || agent.bound_code_agent === codeAgentFilter;
+      const matchesSource = sourceFilter === "全部" || agent.source_type === sourceFilter;
+      const matchesOutput =
+        outputFilter === "全部" || agent.output_types.includes(outputFilter);
 
-      return matchesScenario && matchesQuery && matchesCodeAgent;
+      return matchesScenario && matchesQuery && matchesCodeAgent && matchesSource && matchesOutput;
     });
-  }, [codeAgentFilter, customAgentIds, query, selectedScenario]);
+  }, [
+    agents,
+    codeAgentFilter,
+    customAgentIds,
+    outputFilter,
+    query,
+    selectedScenario,
+    selectedScenarioId,
+    sourceFilter,
+  ]);
 
   function toggleCustomAgent(agentId: string) {
     setCustomAgentIds((current) =>
       current.includes(agentId) ? current.filter((id) => id !== agentId) : [...current, agentId],
     );
-    setSelectedScenario("custom");
+    setSelectedScenarioId("custom-draft");
+  }
+
+  async function handleSyncLocalAgents() {
+    setIsSyncing(true);
+    setError(null);
+    try {
+      await syncLocalAgents();
+      await refreshCatalog();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "本地 Agent 同步失败");
+    } finally {
+      setIsSyncing(false);
+    }
+  }
+
+  async function handleSaveCustomScenario() {
+    if (customAgentIds.length === 0) {
+      setError("至少选择一个 Agent 才能保存组合");
+      return;
+    }
+    setIsSavingScenario(true);
+    setError(null);
+    try {
+      const scenario = await createAgentScenario({
+        name: "我的 Agent 组合",
+        description: "个人自定义场景组合，可继续按工作方式调整。",
+        scenario_type: "custom",
+        agent_ids: customAgentIds,
+        default_input_sources: ["当前 Memory Space", "手动输入"],
+        default_output_type: "个人工作流输出",
+      });
+      await refreshCatalog();
+      setSelectedScenarioId(scenario.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "自定义组合保存失败");
+    } finally {
+      setIsSavingScenario(false);
+    }
+  }
+
+  async function handleSelectAgent(agent: AgentAsset) {
+    setSelectedAgent(agent);
+    setCandidatesByRun({});
+    setDetailError(null);
+    setIsDetailLoading(true);
+    try {
+      const detail = await getAgent(agent.id);
+      setSelectedAgent(detail);
+      const candidateEntries = await Promise.all(
+        detail.recent_runs.map(async (run) => {
+          const response = await listAgentMemoryCandidates(run.id);
+          return [run.id, response.items] as const;
+        }),
+      );
+      setCandidatesByRun(Object.fromEntries(candidateEntries));
+    } catch (err) {
+      setDetailError(err instanceof Error ? err.message : "Agent 详情加载失败");
+    } finally {
+      setIsDetailLoading(false);
+    }
   }
 
   if (selectedAgent) {
     return (
       <section className="flex min-h-0 flex-col bg-white">
-        <div className="min-h-0 flex-1 overflow-y-auto px-6">
-          <AgentDetail agent={selectedAgent} onBack={() => setSelectedAgent(null)} scenarios={SCENARIOS} />
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 lg:px-8">
+          <AgentDetail
+            agent={selectedAgent}
+            candidatesByRun={candidatesByRun}
+            detailError={detailError}
+            isLoading={isDetailLoading}
+            onBack={() => setSelectedAgent(null)}
+            scenarios={scenarios}
+          />
         </div>
       </section>
     );
@@ -454,56 +533,87 @@ export function AgentsPanel() {
 
   return (
     <section className="flex min-h-0 flex-col bg-white">
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-7 lg:px-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-7 lg:px-8">
         <div className="mx-auto max-w-6xl">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-normal text-slate-950">
-              Agent 资产与边界
-            </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-500">
-              登记你的个人 AI 工作角色，查看它们能读取哪些 space、能写入哪里、通过哪些 MCP 工具留下证据。你可以按开发、市场营销、研究或自定义场景组合 agent。
-            </p>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div>
+              <h2 className="text-3xl font-semibold tracking-normal text-slate-950">
+                让 Agent 成为你的工作资产
+              </h2>
+              <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-500">
+                先看它能帮你完成什么、适合哪些场景、会产出什么，再进入详情查看角色文件、数据边界、调用轨迹和候选记忆。
+              </p>
+            </div>
+            <button
+              className="h-10 shrink-0 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:text-slate-300"
+              disabled={isSyncing}
+              onClick={handleSyncLocalAgents}
+              type="button"
+            >
+              {isSyncing ? "同步中" : "同步本地 agency-agents"}
+            </button>
           </div>
 
+          {error ? <div className="mt-5"><ErrorAlert message={error} /></div> : null}
+
           <div className="mt-7 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-            {SCENARIOS.map((scenario) => (
+            {scenarios.map((scenario) => (
               <ScenarioCard
-                isSelected={selectedScenario === scenario.id}
+                isSelected={selectedScenarioId === scenario.id}
                 key={scenario.id}
-                onSelect={setSelectedScenario}
+                onSelect={setSelectedScenarioId}
                 scenario={scenario}
               />
             ))}
           </div>
 
           <div className="mt-6 rounded-md border border-slate-200 bg-white p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <label className="min-w-0 flex-1">
+            <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-center">
+              <label className="min-w-0">
                 <span className="sr-only">搜索 Agent</span>
                 <input
                   className="h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-100"
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder="搜索 Agent"
+                  placeholder="搜索 Agent、工作价值或输出"
                   value={query}
                 />
               </label>
-              <div className="flex gap-2">
-                <label>
-                  <span className="sr-only">筛选 code agent</span>
-                  <select
-                    className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-100"
-                    onChange={(event) => setCodeAgentFilter(event.target.value as "全部" | CodeAgent)}
-                    value={codeAgentFilter}
-                  >
-                    <option>全部</option>
-                    <option>Claude Code</option>
-                    <option>Codex</option>
-                    <option>Kimi Code</option>
-                  </select>
-                </label>
+              <div className="grid gap-2 sm:grid-cols-4">
+                <select
+                  aria-label="筛选 code agent"
+                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                  onChange={(event) => setCodeAgentFilter(event.target.value)}
+                  value={codeAgentFilter}
+                >
+                  {codeAgents.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="筛选来源"
+                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                  onChange={(event) => setSourceFilter(event.target.value)}
+                  value={sourceFilter}
+                >
+                  {sourceTypes.map((item) => (
+                    <option key={item} value={item}>
+                      {item === "全部" ? item : sourceLabel(item)}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="筛选输出"
+                  className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 outline-none"
+                  onChange={(event) => setOutputFilter(event.target.value)}
+                  value={outputFilter}
+                >
+                  {outputTypes.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
                 <button
                   className="h-11 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-800 hover:bg-slate-100"
-                  onClick={() => setSelectedScenario("全部")}
+                  onClick={() => setSelectedScenarioId("all")}
                   type="button"
                 >
                   全部场景
@@ -511,29 +621,61 @@ export function AgentsPanel() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              {AGENT_ASSETS.map((agent) => (
-                <label
-                  className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-xs text-slate-600"
-                  key={agent.id}
+            <div className="mt-4 rounded-md bg-slate-50 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium text-slate-900">自定义组合</div>
+                  <div className="mt-1 text-xs text-slate-500">
+                    勾选你常用的 Agent，保存成个人工作场景。
+                  </div>
+                </div>
+                <button
+                  className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:bg-slate-300"
+                  disabled={isSavingScenario}
+                  onClick={handleSaveCustomScenario}
+                  type="button"
                 >
-                  <input
-                    checked={customAgentIds.includes(agent.id)}
-                    className="h-3.5 w-3.5 accent-cyan-600"
-                    onChange={() => toggleCustomAgent(agent.id)}
-                    type="checkbox"
-                  />
-                  {agent.name}
-                </label>
-              ))}
+                  {isSavingScenario ? "保存中" : "保存组合"}
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {agents.map((agent) => (
+                  <label
+                    className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600"
+                    key={agent.id}
+                  >
+                    <input
+                      checked={customAgentIds.includes(agent.id)}
+                      className="h-3.5 w-3.5 accent-cyan-600"
+                      onChange={() => toggleCustomAgent(agent.id)}
+                      type="checkbox"
+                    />
+                    {agent.name}
+                  </label>
+                ))}
+              </div>
             </div>
           </div>
 
           <div className="mt-8 space-y-10">
-            {CATEGORY_ORDER.map((category) => {
-              const agents = visibleAgents.filter((agent) => agent.category === category);
+            {isLoading ? (
+              <div className="rounded-md border border-dashed border-slate-200 px-4 py-12 text-center text-sm text-slate-400">
+                正在加载 Agent 资产...
+              </div>
+            ) : null}
 
-              if (agents.length === 0) {
+            {!isLoading && visibleAgents.length === 0 ? (
+              <div className="rounded-md border border-dashed border-slate-200 px-4 py-12 text-center text-sm text-slate-400">
+                当前筛选下没有 Agent
+              </div>
+            ) : null}
+
+            {CATEGORY_ORDER.map((category) => {
+              const categoryAgents = visibleAgents.filter((agent) =>
+                (agent.categories[0] ?? "个人") === category,
+              );
+
+              if (categoryAgents.length === 0) {
                 return null;
               }
 
@@ -543,8 +685,8 @@ export function AgentsPanel() {
                     {category}
                   </h3>
                   <div className="mt-5 grid gap-x-10 gap-y-4 xl:grid-cols-2">
-                    {agents.map((agent) => (
-                      <AgentListItem agent={agent} key={agent.id} onSelect={setSelectedAgent} />
+                    {categoryAgents.map((agent) => (
+                      <AgentListItem agent={agent} key={agent.id} onSelect={handleSelectAgent} />
                     ))}
                   </div>
                 </section>

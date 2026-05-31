@@ -218,6 +218,29 @@
 - 未再写入任何 demo 数据；工作台展示真实本地 SQLite 数据。
 - 当前工作树中 PRD/SOP 移动到 `docs/` 的变更不是本次工作台修改产生，本次未处理。
 
+## 2026-05-31: feat-015 Agent 资产模块按个人知识工作者需求重构
+
+**操作**: 按用户确认的 Agent 模块需求规格，把 Agents 从静态前端展示推进为后端数据模型 + API + 前端资产库。
+
+**完成范围**:
+- 新增后端 Agent 数据模型：AgentAsset、AgentPermissionPolicy、AgentScenario、AgentScenarioStep、AgentRun、AgentMemoryCandidate。
+- 新增 REST API：`/api/v1/agents`、`/api/v1/agents/{id}`、`/api/v1/agents/sync-local`、`/api/v1/agent-scenarios`、`/api/v1/agent-runs`、`/api/v1/agent-memory-candidates`。
+- 支持从 `CORTEX_AGENCY_AGENTS_PATH` / 默认 `~/agency-agents` 同步角色文件，展示 role file 路径和摘要。
+- 内置开发、研究、市场营销、写作/知识整理场景；支持保存用户自定义 Agent 组合。
+- 支持外部 Agent 调用轨迹归档，并生成候选记忆；候选记忆确认后才写入 Memory Space。
+- 前端 Agents 面板改为 API 驱动：简洁首页、搜索筛选、场景组合、彩色图标、详情页角色文件/边界/运行证据/候选记忆。
+- 修复 `space_service` 运行时依赖 API schema 造成的循环导入风险。
+
+**验证结果**:
+- `./init.sh` ✅ backend 65 passed，mypy 0 errors，ruff passed，frontend typecheck/lint/test 12 passed。
+- `backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short` ✅ 64 passed。
+- `cd frontend && npm run typecheck` ✅；`npm run lint` ✅；`npm run test` ✅ 12 passed。
+
+**限制/风险**:
+- 浏览器插件因安全策略拒绝自动控制 `http://127.0.0.1:5173`，本次未做自动浏览器截图。
+- feat-015 仍需独立 Evaluator 判定后才能从 `in-progress` 改为 `done`。
+- Skill/MCP 调用轨迹仍属于 feat-018 后续范围；本次只完成 Agent 轨迹和候选记忆。
+
 ## 2026-05-30: Cortex 客户端式工作台重构
 
 **操作**: 根据用户反馈，将首屏视觉改成更接近 Codex / Claude 客户端的工作台。

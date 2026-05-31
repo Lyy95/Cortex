@@ -213,17 +213,21 @@
       "name": "Agent 资产与权限轻量面板",
       "priority": "P0_core",
       "pillar": "个人 Agent 资产",
-      "description": "把 Agent 从聊天角色变成个人资产，但 v1 只做登记、权限和最近运行展示，不做 Agent runtime、编排或自动执行平台。",
+      "description": "把 Agent 从聊天角色变成知识工作者的个人 AI 工作角色资产：展示工作价值、适用场景、角色文件、数据边界、调用轨迹和候选记忆；v1 不在 Cortex 内执行 Agent runtime。",
       "dependencies": ["feat-009", "feat-012"],
       "status": "in-progress",
       "acceptance_criteria": [
         "左侧或主区存在 Agents 资产入口",
-        "Agent 列表展示用途、状态、可访问 space 和最近运行时间",
-        "Agent 详情展示可读/可写边界和 MCP 工具权限",
-        "明确标注 v1 不执行 Agent，只展示资产登记和权限",
+        "Agent 首页以简洁卡片/列表展示工作价值、适用场景、输出类型、绑定 code agent、状态和最近调用",
+        "支持按场景、输出类型、绑定工具和来源筛选 Agent",
+        "Agent 详情展示角色文件路径、角色摘要、典型输入输出、可读/可写边界、MCP 工具权限、最近调用和候选记忆",
+        "提供开发、研究、市场营销、写作/知识整理系统场景，并支持用户保存自定义 Agent 组合",
+        "后端提供 AgentAsset、AgentScenario、AgentRun、AgentMemoryCandidate 数据模型和 REST API",
+        "本地 agency-agents 角色文件可以同步为 Cortex Agent Asset",
+        "明确标注 v1 不执行 Agent，只登记资产、边界、场景和外部调用轨迹",
         "Agent 写入长期记忆必须经过用户确认"
       ],
-      "evidence": "前端已将 Agents 面板改为场景组合 + 简洁资产列表 + 点击详情：标题为 Agent 资产与边界；首屏展示搜索、code agent 筛选、开发/市场营销/研究/自定义场景组合，以及每个 agent 的彩色图标、名称、用途、绑定 code agent 和状态；角色文件、调用入口、可执行范围、可读/可写 space、允许 MCP 工具、最近运行和长期记忆写入需确认收进详情页。左侧菜单已按 Harness、Agents、Skills、Memory、MCP 排序；桌面布局在 lg 尺寸保留右侧边界面板。验证：cd frontend && npm run typecheck ✅；npm run lint ✅；npm run test ✅ 12 passed；./init.sh ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend checks passed。仍需独立 Evaluator 判定。"
+      "evidence": "已实现 Agent 资产数据模型/API + 前端资产库：新增 AgentAsset、AgentPermissionPolicy、AgentScenario、AgentScenarioStep、AgentRun、AgentMemoryCandidate 模型；新增 /api/v1/agents、/agents/{id}、/agents/sync-local、/agent-scenarios、/agent-runs、/agent-memory-candidates 接口；支持同步 ~/agency-agents 角色文件、系统预设开发/研究/市场营销/写作场景、自定义组合保存、外部调用轨迹归档、候选记忆确认写入。前端 Agents 面板改为 API 驱动的个人 AI 工作角色资产库：首页展示工作价值、输出类型、绑定 code agent、来源、状态和最近调用；详情页展示角色文件路径/摘要、输入输出、可读/可写边界、允许 MCP 工具、跨空间读取默认关闭、最近调用和候选记忆。验证：./init.sh ✅ backend 65 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test 12 passed；backend/.venv/bin/python -m pytest tests/e2e/ -v --tb=short ✅ 64 passed。浏览器插件因安全策略拒绝自动控制 http://127.0.0.1:5173，本次未做自动浏览器截图。仍需独立 Evaluator 判定后才能标 done。"
     },
     {
       "id": "feat-016",

@@ -1,11 +1,17 @@
+from __future__ import annotations
+
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.v1.schemas import SpaceCreate, SpaceUpdate
 from core.exceptions import DuplicateSpaceError, SpaceNotFoundError
 from models.space import MemorySpace
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from api.v1.schemas import SpaceCreate, SpaceUpdate
 
 
 async def create_space(session: AsyncSession, data: SpaceCreate) -> MemorySpace:

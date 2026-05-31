@@ -72,6 +72,208 @@ const createdMemory = {
   updated_at: "2026-05-30T00:00:00Z",
 };
 
+const frontendRun = {
+  id: "01JAGENTRUNFE00000000000",
+  space_id: "01JTESTPROJECT00000000000",
+  agent_id: "01JAGENTFE0000000000000",
+  scenario_id: "01JSCENARIODEV000000000",
+  bound_code_agent: "Claude Code",
+  trigger_source: "python -m agents --agent frontend-generator feat-015",
+  status: "completed",
+  input_summary: "实现 Agent 资产面板",
+  output_summary: "完成 Agent 首页、详情页和调用证据展示",
+  artifact_refs: ["frontend/src/components/assets/AgentsPanel.tsx"],
+  tool_call_refs: ["cortex.search"],
+  started_at: "2026-05-31T10:52:00Z",
+  ended_at: "2026-05-31T11:10:00Z",
+  error_message: null,
+};
+
+const frontendAgent = {
+  id: "01JAGENTFE0000000000000",
+  slug: "frontend-generator",
+  name: "Frontend Generator",
+  description: "把产品需求落成 React/TypeScript 前端界面。",
+  value_prop: "适合把已经确定的信息架构、交互和视觉规范做成可用页面。",
+  avatar: "FE",
+  icon_gradient: "from-sky-400 via-cyan-300 to-emerald-300 text-slate-950",
+  source_type: "local-agency-agents",
+  source_path: "/Users/lyy/agency-agents",
+  role_file_path: "engineering/engineering-frontend-developer.md",
+  role_file_summary: "Frontend developer agent for React, TypeScript, and UI implementation.",
+  bound_code_agent: "Claude Code",
+  status: "active",
+  categories: ["推荐", "系统"],
+  scenario_tags: ["development", "writing"],
+  input_types: ["UI brief", "功能清单"],
+  output_types: ["React UI", "frontend tests"],
+  version: "v1",
+  created_at: "2026-05-31T10:00:00Z",
+  updated_at: "2026-05-31T10:00:00Z",
+  permission_policy: {
+    agent_id: "01JAGENTFE0000000000000",
+    readable_space_policy: "默认读取当前项目空间的 PRD、设计规范和最近反馈。",
+    writable_space_policy: "只写 frontend/src/，不写 Memory Space。",
+    allowed_mcp_tools: ["cortex.search", "cortex.get_recent"],
+    requires_memory_confirmation: true,
+    cross_space_read_allowed: false,
+    notes: "前端实现证据可成为候选记忆，长期写入需确认。",
+  },
+  recent_runs: [frontendRun],
+};
+
+const plannerAgent = {
+  ...frontendAgent,
+  id: "01JAGENTPL0000000000000",
+  slug: "planner",
+  name: "Planner",
+  description: "把模糊需求拆成 milestone、验收标准和可交接的工作计划。",
+  value_prop: "适合在开工前把目标、范围和验收标准讲清楚。",
+  avatar: "PL",
+  role_file_path: "project-management/project-manager-senior.md",
+  bound_code_agent: "Claude Code",
+  output_types: ["milestone plan", "acceptance criteria"],
+  recent_runs: [],
+};
+
+const researcherAgent = {
+  ...frontendAgent,
+  id: "01JAGENTRS0000000000000",
+  slug: "researcher",
+  name: "Researcher",
+  description: "围绕问题收集证据、提炼结论并标记待验证假设。",
+  value_prop: "适合把资料阅读、证据对照和研究摘要沉淀成可复用资产。",
+  avatar: "RS",
+  role_file_path: "product/product-trend-researcher.md",
+  bound_code_agent: "Kimi Code",
+  categories: ["推荐", "个人"],
+  scenario_tags: ["research", "marketing"],
+  output_types: ["research brief", "evidence list"],
+  recent_runs: [],
+};
+
+const productAgent = {
+  ...frontendAgent,
+  id: "01JAGENTPM0000000000000",
+  slug: "product-manager",
+  name: "Product Manager",
+  description: "梳理用户、场景、功能优先级和产品边界。",
+  value_prop: "适合把用户意图转成可执行的产品需求和功能清单。",
+  avatar: "PM",
+  bound_code_agent: "Codex",
+  categories: ["个人"],
+  output_types: ["PRD", "user stories"],
+  recent_runs: [],
+};
+
+const agentsResponse = {
+  items: [frontendAgent, plannerAgent, researcherAgent, productAgent],
+  total: 4,
+};
+
+const scenariosResponse = {
+  items: [
+    {
+      id: "01JSCENARIODEV000000000",
+      name: "开发场景",
+      description: "把需求规划、前后端实现、评审和 QA 验证串成可追踪的开发流水线。",
+      scenario_type: "development",
+      owner_space_id: null,
+      is_system_preset: true,
+      default_input_sources: ["PRD", "feature_list.json"],
+      default_output_type: "可验证的代码与验收证据",
+      memory_write_policy: "实现结论和踩坑只生成候选记忆，用户确认后写入项目空间。",
+      created_at: "2026-05-31T10:00:00Z",
+      updated_at: "2026-05-31T10:00:00Z",
+      steps: [
+        {
+          id: "01JSTEPFE0000000000000",
+          scenario_id: "01JSCENARIODEV000000000",
+          agent_id: "01JAGENTFE0000000000000",
+          step_order: 1,
+          handoff_contract: "实现前端",
+          expected_output: "React UI",
+          required: true,
+        },
+        {
+          id: "01JSTEPPL0000000000000",
+          scenario_id: "01JSCENARIODEV000000000",
+          agent_id: "01JAGENTPL0000000000000",
+          step_order: 2,
+          handoff_contract: "输出计划",
+          expected_output: "plan.md",
+          required: true,
+        },
+      ],
+    },
+    {
+      id: "01JSCENARIOMKT000000000",
+      name: "市场营销场景",
+      description: "把产品定位、内容角度、渠道动作和复盘沉淀为个人增长资产。",
+      scenario_type: "marketing",
+      owner_space_id: null,
+      is_system_preset: true,
+      default_input_sources: ["产品定位"],
+      default_output_type: "campaign brief 与复盘结论",
+      memory_write_policy: "复盘结论必须确认后写入当前产品或主题空间。",
+      created_at: "2026-05-31T10:00:00Z",
+      updated_at: "2026-05-31T10:00:00Z",
+      steps: [],
+    },
+    {
+      id: "01JSCENARIORS000000000",
+      name: "研究场景",
+      description: "围绕问题拆解、证据收集、交叉验证和长期知识沉淀组织 Agent。",
+      scenario_type: "research",
+      owner_space_id: null,
+      is_system_preset: true,
+      default_input_sources: ["研究问题"],
+      default_output_type: "研究摘要与证据列表",
+      memory_write_policy: "可复用结论进入候选记忆，不自动污染长期记忆。",
+      created_at: "2026-05-31T10:00:00Z",
+      updated_at: "2026-05-31T10:00:00Z",
+      steps: [
+        {
+          id: "01JSTEPRS0000000000000",
+          scenario_id: "01JSCENARIORS000000000",
+          agent_id: "01JAGENTRS0000000000000",
+          step_order: 1,
+          handoff_contract: "收集证据",
+          expected_output: "research brief",
+          required: true,
+        },
+      ],
+    },
+  ],
+  total: 3,
+};
+
+const createdScenario = {
+  ...scenariosResponse.items[0],
+  id: "01JSCENARIOCUSTOM00000",
+  name: "我的 Agent 组合",
+  scenario_type: "custom",
+  is_system_preset: false,
+};
+
+const agentCandidatesResponse = {
+  items: [
+    {
+      id: "01JCANDIDATE0000000000",
+      run_id: frontendRun.id,
+      target_space_id: "01JTESTPROJECT00000000000",
+      content: "Agent 输出进入候选记忆后再确认写入。",
+      metadata: { source: "test" },
+      tags: ["agent"],
+      confidence: 0.9,
+      status: "pending",
+      reviewed_at: null,
+      created_at: "2026-05-31T11:10:00Z",
+    },
+  ],
+  total: 1,
+};
+
 function jsonResponse(body: unknown, ok = true, status = 200) {
   return Promise.resolve({
     ok,
@@ -83,6 +285,34 @@ function jsonResponse(body: unknown, ok = true, status = 200) {
 function mockWorkbenchFetch() {
   return vi.fn().mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
+
+    if (url === "/api/v1/agents/sync-local" && init?.method === "POST") {
+      return jsonResponse({ synced: agentsResponse.total, items: agentsResponse.items });
+    }
+
+    if (url === "/api/v1/agent-scenarios" && init?.method === "POST") {
+      return jsonResponse(createdScenario, true, 201);
+    }
+
+    if (url === "/api/v1/agent-scenarios") {
+      return jsonResponse(scenariosResponse);
+    }
+
+    if (url.startsWith("/api/v1/agent-memory-candidates")) {
+      return jsonResponse(agentCandidatesResponse);
+    }
+
+    if (url === `/api/v1/agents/${frontendAgent.id}` || url === "/api/v1/agents/frontend-generator") {
+      return jsonResponse(frontendAgent);
+    }
+
+    if (url === `/api/v1/agents/${plannerAgent.id}` || url === "/api/v1/agents/planner") {
+      return jsonResponse(plannerAgent);
+    }
+
+    if (url === "/api/v1/agents") {
+      return jsonResponse(agentsResponse);
+    }
 
     if (url === "/api/v1/spaces" && init?.method === "POST") {
       return jsonResponse(createdProject, true, 201);
@@ -290,9 +520,9 @@ describe("App", () => {
 
     // Click Agents
     fireEvent.click(screen.getByText("Agents"));
-    expect(screen.getByText("Agent 资产与边界")).toBeDefined();
-    expect(screen.getByText(/能读取哪些 space/)).toBeDefined();
-    expect(screen.getByText("开发场景")).toBeDefined();
+    expect(await screen.findByText("让 Agent 成为你的工作资产")).toBeDefined();
+    expect(screen.getByText(/调用轨迹和候选记忆/)).toBeDefined();
+    expect(await screen.findByText("开发场景")).toBeDefined();
     expect(screen.getByText("市场营销场景")).toBeDefined();
     expect(screen.getByText("研究场景")).toBeDefined();
     expect(screen.getByText("自定义组合")).toBeDefined();
@@ -304,16 +534,17 @@ describe("App", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "查看 Frontend Generator 详情" }));
 
-    expect(screen.getByText("角色与来源")).toBeDefined();
-    expect(screen.getByText("角色文件")).toBeDefined();
-    expect(screen.getByText("python -m agents --agent frontend-generator feat-009")).toBeDefined();
-    expect(screen.getAllByText("frontend/src/").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("personal").length).toBeGreaterThan(0);
+    expect(await screen.findByText("角色文件")).toBeDefined();
+    expect(screen.getByText("engineering/engineering-frontend-developer.md")).toBeDefined();
+    expect(screen.getByText("python -m agents --agent frontend-generator feat-015")).toBeDefined();
+    expect(screen.getAllByText(/frontend\/src/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/默认读取当前项目空间/)).toBeDefined();
     expect(screen.getAllByText("cortex.search").length).toBeGreaterThan(0);
     expect(screen.getAllByText("长期记忆写入需用户确认").length).toBeGreaterThan(0);
+    expect(screen.getByText("1 条候选记忆等待确认")).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "返回 Agent 资产" }));
-    expect(screen.getByText("Agent 资产与边界")).toBeDefined();
+    expect(screen.getByText("让 Agent 成为你的工作资产")).toBeDefined();
 
     // Click Skills
     fireEvent.click(screen.getByText("Skills"));

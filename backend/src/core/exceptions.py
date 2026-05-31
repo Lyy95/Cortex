@@ -48,6 +48,42 @@ class MemoryNotFoundError(CortexError):
         )
 
 
+class AgentNotFoundError(CortexError):
+    def __init__(self, agent_id: str) -> None:
+        super().__init__(
+            message=f"Agent '{agent_id}' not found",
+            code="AGENT_NOT_FOUND",
+            details={"agent_id": agent_id},
+        )
+
+
+class AgentScenarioNotFoundError(CortexError):
+    def __init__(self, scenario_id: str) -> None:
+        super().__init__(
+            message=f"Agent scenario '{scenario_id}' not found",
+            code="AGENT_SCENARIO_NOT_FOUND",
+            details={"scenario_id": scenario_id},
+        )
+
+
+class AgentRunNotFoundError(CortexError):
+    def __init__(self, run_id: str) -> None:
+        super().__init__(
+            message=f"Agent run '{run_id}' not found",
+            code="AGENT_RUN_NOT_FOUND",
+            details={"run_id": run_id},
+        )
+
+
+class AgentMemoryCandidateNotFoundError(CortexError):
+    def __init__(self, candidate_id: str) -> None:
+        super().__init__(
+            message=f"Agent memory candidate '{candidate_id}' not found",
+            code="AGENT_MEMORY_CANDIDATE_NOT_FOUND",
+            details={"candidate_id": candidate_id},
+        )
+
+
 class EmbeddingError(CortexError):
     def __init__(self, reason: str) -> None:
         super().__init__(

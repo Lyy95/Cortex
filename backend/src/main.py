@@ -9,6 +9,10 @@ from fastapi.responses import JSONResponse
 from api.v1 import v1_router
 from core.config import settings
 from core.exceptions import (
+    AgentMemoryCandidateNotFoundError,
+    AgentNotFoundError,
+    AgentRunNotFoundError,
+    AgentScenarioNotFoundError,
     CortexError,
     DuplicateSpaceError,
     EmbeddingError,
@@ -64,6 +68,44 @@ async def invalid_space_handler(request: Request, exc: InvalidSpaceError) -> JSO
 
 @app.exception_handler(MemoryNotFoundError)
 async def memory_not_found_handler(request: Request, exc: MemoryNotFoundError) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(AgentNotFoundError)
+async def agent_not_found_handler(request: Request, exc: AgentNotFoundError) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(AgentScenarioNotFoundError)
+async def agent_scenario_not_found_handler(
+    request: Request, exc: AgentScenarioNotFoundError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(AgentRunNotFoundError)
+async def agent_run_not_found_handler(
+    request: Request, exc: AgentRunNotFoundError
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={"error": exc.code, "message": exc.message, "details": exc.details},
+    )
+
+
+@app.exception_handler(AgentMemoryCandidateNotFoundError)
+async def agent_memory_candidate_not_found_handler(
+    request: Request, exc: AgentMemoryCandidateNotFoundError
+) -> JSONResponse:
     return JSONResponse(
         status_code=404,
         content={"error": exc.code, "message": exc.message, "details": exc.details},

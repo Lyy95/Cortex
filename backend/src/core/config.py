@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 1536
 
     cortex_data_dir: str = str(Path.home() / ".cortex")
+    agency_agents_path: str = str(Path.home() / "agency-agents")
 
     cors_origins: list[str] = ["http://localhost:5173"]
 

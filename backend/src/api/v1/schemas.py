@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -66,3 +66,167 @@ class MemorySearchResult(BaseModel):
 class MemoryListResponse(BaseModel):
     items: list[MemoryResponse]
     total: int
+
+
+class AgentPermissionPolicyResponse(BaseModel):
+    agent_id: str
+    readable_space_policy: str
+    writable_space_policy: str
+    allowed_mcp_tools: list[str]
+    requires_memory_confirmation: bool
+    cross_space_read_allowed: bool
+    notes: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class AgentRunResponse(BaseModel):
+    id: str
+    space_id: str
+    agent_id: str
+    scenario_id: str | None = None
+    bound_code_agent: str
+    trigger_source: str
+    status: str
+    input_summary: str
+    output_summary: str
+    artifact_refs: list[str]
+    tool_call_refs: list[str]
+    started_at: datetime
+    ended_at: datetime | None = None
+    error_message: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class AgentAssetResponse(BaseModel):
+    id: str
+    slug: str
+    name: str
+    description: str
+    value_prop: str
+    avatar: str
+    icon_gradient: str
+    source_type: str
+    source_path: str | None = None
+    role_file_path: str | None = None
+    role_file_summary: str | None = None
+    bound_code_agent: str
+    status: str
+    categories: list[str]
+    scenario_tags: list[str]
+    input_types: list[str]
+    output_types: list[str]
+    version: str
+    created_at: datetime
+    updated_at: datetime
+    permission_policy: AgentPermissionPolicyResponse | None = None
+    recent_runs: list[AgentRunResponse] = Field(default_factory=list)
+
+    model_config = {"from_attributes": True}
+
+
+class AgentListResponse(BaseModel):
+    items: list[AgentAssetResponse]
+    total: int
+
+
+class AgentScenarioStepResponse(BaseModel):
+    id: str
+    scenario_id: str
+    agent_id: str
+    step_order: int
+    handoff_contract: str
+    expected_output: str
+    required: bool
+
+    model_config = {"from_attributes": True}
+
+
+class AgentScenarioResponse(BaseModel):
+    id: str
+    name: str
+    description: str
+    scenario_type: str
+    owner_space_id: str | None = None
+    is_system_preset: bool
+    default_input_sources: list[str]
+    default_output_type: str
+    memory_write_policy: str
+    created_at: datetime
+    updated_at: datetime
+    steps: list[AgentScenarioStepResponse] = Field(default_factory=list)
+
+    model_config = {"from_attributes": True}
+
+
+class AgentScenarioListResponse(BaseModel):
+    items: list[AgentScenarioResponse]
+    total: int
+
+
+class AgentScenarioCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    description: str = Field(min_length=1, max_length=5000)
+    scenario_type: str = Field(default="custom", min_length=1, max_length=80)
+    owner_space_id: str | None = None
+    agent_ids: list[str] = Field(default_factory=list)
+    default_input_sources: list[str] = Field(default_factory=list)
+    default_output_type: str = Field(default="工作产物", min_length=1, max_length=120)
+    memory_write_policy: str = Field(
+        default="Agent 输出只生成候选记忆，确认后写入目标 Memory Space。",
+        min_length=1,
+        max_length=1000,
+    )
+
+
+class AgentMemoryCandidateInput(BaseModel):
+    target_space_id: str
+    content: str = Field(min_length=1, max_length=100_000)
+    metadata: dict[str, Any] | None = None
+    tags: list[str] = Field(default_factory=list)
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+
+
+class AgentRunCreate(BaseModel):
+    space_id: str
+    agent_id: str
+    scenario_id: str | None = None
+    bound_code_agent: str = Field(min_length=1, max_length=40)
+    trigger_source: str = Field(min_length=1, max_length=5000)
+    status: str = Field(default="completed", min_length=1, max_length=40)
+    input_summary: str = Field(min_length=1, max_length=20_000)
+    output_summary: str = Field(min_length=1, max_length=20_000)
+    artifact_refs: list[str] = Field(default_factory=list)
+    tool_call_refs: list[str] = Field(default_factory=list)
+    ended_at: datetime | None = None
+    error_message: str | None = None
+    memory_candidates: list[AgentMemoryCandidateInput] = Field(default_factory=list)
+
+
+class AgentRunListResponse(BaseModel):
+    items: list[AgentRunResponse]
+    total: int
+
+
+class AgentMemoryCandidateResponse(BaseModel):
+    id: str
+    run_id: str
+    target_space_id: str
+    content: str
+    metadata: dict[str, Any] | None = None
+    tags: list[str]
+    confidence: float
+    status: str
+    reviewed_at: datetime | None = None
+    created_at: datetime
+
+
+class AgentMemoryCandidateListResponse(BaseModel):
+    items: list[AgentMemoryCandidateResponse]
+    total: int
+
+
+class AgentSyncResponse(BaseModel):
+    synced: int
+    items: list[AgentAssetResponse]
