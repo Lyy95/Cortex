@@ -479,3 +479,27 @@
 **说明**:
 - 本次只修改 `frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/App.test.tsx`、`feature_list.json`、`progress.md`。
 - feat-015 仍保持 `in-progress`，等待独立 Evaluator 判定。
+
+## 2026-05-31: Agents 场景组合与响应式布局改版
+
+**操作**: 根据用户 6 点反馈，继续产品化 Agents 功能：标题文案、彩色图标、详情页信息层级、场景组合、菜单顺序和桌面响应式三栏。
+
+**完成范围**:
+- Agents 标题改为 `Agent 资产与边界`，描述强调 space、MCP 工具、证据和个人资产库。
+- Agent 图标从素色 initials 改为多彩渐变图标块，按 agent 角色区分视觉。
+- 新增开发场景、市场营销场景、研究场景、自定义组合四类场景入口。
+- 自定义组合支持勾选 agent，并即时切换到自定义组合视图。
+- Agent 详情页调整为成熟产品式分区：适合场景、角色与来源、能力与边界、运行信息；角色文件单独展示。
+- 左侧资产菜单顺序调整为 Harness、Agents、Skills、Memory、MCP。
+- 主布局在 `lg` 桌面尺寸保持左侧导航、中间内容、右侧边界面板三栏，避免窗口缩小时右侧内容过早消失。
+- 扩展前端测试，覆盖菜单顺序、Agents 标题描述、场景入口和角色文件详情。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/components/layout/LeftSidebar.tsx`、`feature_list.json`、`artifacts/status.md`、`progress.md`。
+- feat-015 仍保持 `in-progress`，等待独立 Evaluator 判定。

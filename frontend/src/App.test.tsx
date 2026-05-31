@@ -124,11 +124,15 @@ describe("App", () => {
     expect(await screen.findByText("Cortex")).toBeDefined();
 
     // Left sidebar shows asset navigation labels
-    expect(screen.getByText("Memory")).toBeDefined();
-    expect(screen.getByText("MCP")).toBeDefined();
-    expect(screen.getByText("Agents")).toBeDefined();
-    expect(screen.getByText("Skills")).toBeDefined();
-    expect(screen.getByText("Harness")).toBeDefined();
+    const assetNav = screen.getByRole("navigation", { name: "Asset panels" });
+    const assetButtons = assetNav.querySelectorAll("button");
+    expect(Array.from(assetButtons).map((button) => button.textContent?.replace("v1 only", "").trim())).toEqual([
+      "📋Harness",
+      "🤖Agents",
+      "⚡Skills",
+      "📄Memory",
+      "🔌MCP",
+    ]);
 
     // Left sidebar shows space section headings
     expect(screen.getByText("Spaces")).toBeDefined();
@@ -278,15 +282,22 @@ describe("App", () => {
 
     // Click Agents
     fireEvent.click(screen.getByText("Agents"));
-    expect(screen.getByText("让 Cortex 按你的方式调用 Agent")).toBeDefined();
+    expect(screen.getByText("Agent 资产与边界")).toBeDefined();
+    expect(screen.getByText(/能读取哪些 space/)).toBeDefined();
+    expect(screen.getByText("开发场景")).toBeDefined();
+    expect(screen.getByText("市场营销场景")).toBeDefined();
+    expect(screen.getByText("研究场景")).toBeDefined();
+    expect(screen.getByText("自定义组合")).toBeDefined();
     expect(screen.getAllByText("Claude Code").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Codex").length).toBeGreaterThan(0);
     expect(screen.getByText("Kimi Code")).toBeDefined();
-    expect(screen.getByText("Frontend Generator")).toBeDefined();
+    expect(screen.getAllByText("Frontend Generator").length).toBeGreaterThan(0);
     expect(screen.queryByText("python -m agents --agent frontend-generator feat-009")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "查看 Frontend Generator 详情" }));
 
+    expect(screen.getByText("角色与来源")).toBeDefined();
+    expect(screen.getByText("角色文件")).toBeDefined();
     expect(screen.getByText("python -m agents --agent frontend-generator feat-009")).toBeDefined();
     expect(screen.getAllByText("frontend/src/").length).toBeGreaterThan(0);
     expect(screen.getAllByText("personal").length).toBeGreaterThan(0);
@@ -294,7 +305,7 @@ describe("App", () => {
     expect(screen.getAllByText("长期记忆写入需用户确认").length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole("button", { name: "返回 Agent 资产" }));
-    expect(screen.getByText("让 Cortex 按你的方式调用 Agent")).toBeDefined();
+    expect(screen.getByText("Agent 资产与边界")).toBeDefined();
 
     // Click Skills
     fireEvent.click(screen.getByText("Skills"));

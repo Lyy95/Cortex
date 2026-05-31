@@ -50,11 +50,11 @@ function SpaceItem({
 }
 
 const ASSETS: { key: AssetType; label: string; icon: string; v1Only?: boolean }[] = [
-  { key: "memory", label: "Memory", icon: "\u{1F4C4}" },
-  { key: "mcp", label: "MCP", icon: "\u{1F50C}" },
+  { key: "harness", label: "Harness", icon: "\u{1F4CB}" },
   { key: "agents", label: "Agents", icon: "\u{1F916}", v1Only: true },
   { key: "skills", label: "Skills", icon: "⚡", v1Only: true },
-  { key: "harness", label: "Harness", icon: "\u{1F4CB}" },
+  { key: "memory", label: "Memory", icon: "\u{1F4C4}" },
+  { key: "mcp", label: "MCP", icon: "\u{1F50C}" },
 ];
 
 export function LeftSidebar({
