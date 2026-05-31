@@ -522,3 +522,23 @@
 
 **说明**:
 - 本次只修改 `frontend/src/App.tsx`、`frontend/src/App.test.tsx`、`progress.md`。
+
+## 2026-05-31: 左上角统一 Space 切换器
+
+**操作**: 根据浏览器评论，将 personal/project 空间从左侧常驻列表改为左上角统一切换入口，并保留新增项目空间动作。
+
+**完成范围**:
+- 左侧 Spaces 区改为单个当前 Memory Space 切换器。
+- 切换器显示当前 Personal 或项目空间，点击后弹出 personal/project 列表。
+- `+` 新增项目空间按钮放在切换器内，不再放在单独的“项目空间”标题行。
+- 移除左侧常驻展开的项目空间列表，只保留轻量统计：个人空间与项目空间数量。
+- 更新测试：通过切换器打开后查看 Project Atlas，并保留创建项目空间弹窗验证。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次只修改 `frontend/src/components/layout/LeftSidebar.tsx`、`frontend/src/App.test.tsx`、`progress.md`。

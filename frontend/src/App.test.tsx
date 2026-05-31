@@ -134,8 +134,9 @@ describe("App", () => {
       "🔌MCP",
     ]);
 
-    // Left sidebar shows space section headings
+    // Left sidebar shows a unified space switcher
     expect(screen.getByText("Spaces")).toBeDefined();
+    expect(screen.getByRole("button", { name: "切换 Memory Space" })).toBeDefined();
 
     // Memory workspace is the default active panel
     expect(screen.getByText("沉淀记忆")).toBeDefined();
@@ -146,10 +147,13 @@ describe("App", () => {
   test("展示个人空间、项目空间和记忆汇总", async () => {
     render(<App />);
 
-    // Space names appear in left sidebar
+    // Active space appears in the unified switcher
     expect((await screen.findAllByText("Personal")).length).toBeGreaterThan(0);
+    expect(screen.getByText("个人空间 · 1 个项目空间")).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "切换 Memory Space" }));
+
     expect(screen.getByText("Project Atlas")).toBeDefined();
-    expect(screen.getAllByText("项目空间").length).toBeGreaterThan(0);
 
     // Total memory count (2 + 5 = 7) appears in space overview
     expect(await screen.findByText("7")).toBeDefined();
@@ -161,7 +165,7 @@ describe("App", () => {
 
     render(<App />);
 
-    await screen.findByText("Project Atlas");
+    await screen.findByRole("button", { name: "切换 Memory Space" });
     fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
 
     fireEvent.change(await screen.findByLabelText("项目名称"), {
@@ -183,7 +187,7 @@ describe("App", () => {
   test("阻止创建空名称项目空间", async () => {
     render(<App />);
 
-    await screen.findByText("Project Atlas");
+    await screen.findByRole("button", { name: "切换 Memory Space" });
     fireEvent.click(screen.getByRole("button", { name: "新增项目空间" }));
     fireEvent.click(screen.getByRole("button", { name: "创建项目空间" }));
 
@@ -193,7 +197,7 @@ describe("App", () => {
   test("创建项目空间表单默认不常驻侧边栏", async () => {
     render(<App />);
 
-    await screen.findByText("Project Atlas");
+    await screen.findByRole("button", { name: "切换 Memory Space" });
 
     expect(screen.queryByLabelText("项目名称")).toBeNull();
 
