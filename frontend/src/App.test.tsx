@@ -278,16 +278,23 @@ describe("App", () => {
 
     // Click Agents
     fireEvent.click(screen.getByText("Agents"));
-    expect(screen.getByText("Agent 资产")).toBeDefined();
+    expect(screen.getByText("让 Cortex 按你的方式调用 Agent")).toBeDefined();
     expect(screen.getAllByText("Claude Code").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Codex").length).toBeGreaterThan(0);
     expect(screen.getByText("Kimi Code")).toBeDefined();
     expect(screen.getByText("Frontend Generator")).toBeDefined();
+    expect(screen.queryByText("python -m agents --agent frontend-generator feat-009")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "查看 Frontend Generator 详情" }));
+
     expect(screen.getByText("python -m agents --agent frontend-generator feat-009")).toBeDefined();
     expect(screen.getAllByText("frontend/src/").length).toBeGreaterThan(0);
     expect(screen.getAllByText("personal").length).toBeGreaterThan(0);
     expect(screen.getAllByText("cortex.search").length).toBeGreaterThan(0);
     expect(screen.getAllByText("长期记忆写入需用户确认").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "返回 Agent 资产" }));
+    expect(screen.getByText("让 Cortex 按你的方式调用 Agent")).toBeDefined();
 
     // Click Skills
     fireEvent.click(screen.getByText("Skills"));

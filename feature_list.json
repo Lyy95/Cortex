@@ -223,7 +223,7 @@
         "明确标注 v1 不执行 Agent，只展示资产登记和权限",
         "Agent 写入长期记忆必须经过用户确认"
       ],
-      "evidence": "前端已将 Agents 面板从空状态改为 agent 资产卡片：展示 Planner、UI Designer、Frontend Generator、Backend Generator、Evaluator、QA Agent、Codex Session，并显示 Claude Code/Codex/Kimi Code 绑定状态、调用入口、可执行范围、可读/可写 space、允许 MCP 工具、最近运行和长期记忆写入需确认。验证：cd frontend && npm run typecheck ✅；npm run lint ✅；npm run test ✅ 12 passed；./init.sh ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend checks passed。仍需独立 Evaluator 判定。"
+      "evidence": "前端已将 Agents 面板改为简洁资产列表 + 点击详情：首屏展示搜索、code agent 筛选、推荐/系统/个人分组，以及每个 agent 的名称、用途、绑定 code agent 和状态；角色文件、调用入口、可执行范围、可读/可写 space、允许 MCP 工具、最近运行和长期记忆写入需确认收进详情页。验证：cd frontend && npm run typecheck ✅；npm run lint ✅；npm run test ✅ 12 passed；./init.sh ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend checks passed。仍需独立 Evaluator 判定。"
     },
     {
       "id": "feat-016",

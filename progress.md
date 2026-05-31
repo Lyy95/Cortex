@@ -458,3 +458,24 @@
 **说明**:
 - 本次只修改 `frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/App.test.tsx`、`feature_list.json`、`artifacts/status.md` 和 `progress.md`。
 - 这是 feat-015 的前端轻量实现证据，但尚未由独立 Evaluator 判定 PASS。
+
+## 2026-05-31: Agents 列表页降噪并增加详情页
+
+**操作**: 根据用户参考图，把 Agents 首屏从技术参数卡片改为简洁资产列表；点击卡片后再查看调用来源、执行范围、权限和证据。
+
+**完成范围**:
+- Agents 首屏改为居中标题、搜索框、code agent 筛选和“推荐 / 系统 / 个人”分组。
+- 列表项只展示 avatar initials、名称、用途、绑定 code agent 和状态。
+- 移除首屏的角色文件、调用命令、执行目录、MCP 工具等技术细节。
+- 点击 agent 后进入详情页，展示调用方式、绑定工具、角色文件、输出证据、可执行范围、可读/可写空间、允许 MCP 工具和记忆写入策略。
+- 更新前端测试：确认技术命令默认不在首屏展示，点击 `Frontend Generator` 后才可见。
+
+**验证结果**:
+- `cd frontend && npm run typecheck` ✅
+- `cd frontend && npm run lint` ✅
+- `cd frontend && npm run test` ✅ 12 passed
+- `./init.sh` ✅ backend 54 passed, mypy 0 errors, ruff passed, frontend typecheck/lint/test passed
+
+**说明**:
+- 本次只修改 `frontend/src/components/assets/AgentsPanel.tsx`、`frontend/src/App.test.tsx`、`feature_list.json`、`progress.md`。
+- feat-015 仍保持 `in-progress`，等待独立 Evaluator 判定。
